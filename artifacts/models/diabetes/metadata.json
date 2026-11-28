@@ -1,0 +1,309 @@
+{
+  "disease_key": "diabetes",
+  "display_name": "Diabetes Prediction",
+  "best_model_name": "logistic_regression",
+  "calibration_method": "isotonic",
+  "optimal_threshold": 0.56,
+  "dataset_summary": {
+    "disease_key": "diabetes",
+    "raw_rows": 768,
+    "clean_rows": 768,
+    "duplicates_removed": 0,
+    "num_features": 8,
+    "positive_count": 268,
+    "negative_count": 500,
+    "missing_values_after_clean": 652
+  },
+  "train_metrics": {
+    "accuracy": 0.785,
+    "precision": 0.7662,
+    "recall": 0.5514,
+    "specificity": 0.91,
+    "f1": 0.6413,
+    "roc_auc": 0.856,
+    "pr_auc": 0.7517,
+    "brier_score": 0.144,
+    "log_loss": 0.4348,
+    "mcc": 0.5072,
+    "cohen_kappa": 0.4936,
+    "confusion_matrix": [
+      [
+        364,
+        36
+      ],
+      [
+        96,
+        118
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.7208,
+    "precision": 0.6341,
+    "recall": 0.4815,
+    "specificity": 0.85,
+    "f1": 0.5474,
+    "roc_auc": 0.8143,
+    "pr_auc": 0.6692,
+    "brier_score": 0.1754,
+    "log_loss": 0.7198,
+    "mcc": 0.3579,
+    "cohen_kappa": 0.3509,
+    "confusion_matrix": [
+      [
+        85,
+        15
+      ],
+      [
+        28,
+        26
+      ]
+    ]
+  },
+  "generalization_gap": {
+    "roc_auc_gap": 0.0417,
+    "f1_gap": 0.0939
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "best_params": {
+        "classifier__C": 0.5
+      },
+      "cv_roc_auc_mean": 0.8447,
+      "cv_roc_auc_std": 0.0146,
+      "test_accuracy": 0.7338,
+      "test_precision": 0.6032,
+      "test_recall": 0.7037,
+      "test_f1": 0.6496,
+      "test_roc_auc": 0.8119,
+      "test_pr_auc": 0.6726
+    },
+    {
+      "model_name": "random_forest",
+      "best_params": {
+        "classifier__max_depth": 4,
+        "classifier__min_samples_leaf": 5,
+        "classifier__n_estimators": 200
+      },
+      "cv_roc_auc_mean": 0.84,
+      "cv_roc_auc_std": 0.0191,
+      "test_accuracy": 0.7338,
+      "test_precision": 0.5915,
+      "test_recall": 0.7778,
+      "test_f1": 0.672,
+      "test_roc_auc": 0.8157,
+      "test_pr_auc": 0.6922
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "best_params": {
+        "classifier__l2_regularization": 1.0,
+        "classifier__learning_rate": 0.03,
+        "classifier__max_iter": 100,
+        "classifier__max_leaf_nodes": 31
+      },
+      "cv_roc_auc_mean": 0.8243,
+      "cv_roc_auc_std": 0.0219,
+      "test_accuracy": 0.7792,
+      "test_precision": 0.7083,
+      "test_recall": 0.6296,
+      "test_f1": 0.6667,
+      "test_roc_auc": 0.8278,
+      "test_pr_auc": 0.6778
+    },
+    {
+      "model_name": "svc_rbf",
+      "best_params": {
+        "classifier__estimator__C": 5.0,
+        "classifier__estimator__gamma": "scale"
+      },
+      "cv_roc_auc_mean": 0.8265,
+      "cv_roc_auc_std": 0.0219,
+      "test_accuracy": 0.6948,
+      "test_precision": 0.5778,
+      "test_recall": 0.4815,
+      "test_f1": 0.5253,
+      "test_roc_auc": 0.8044,
+      "test_pr_auc": 0.6641
+    },
+    {
+      "model_name": "xgboost",
+      "best_params": {
+        "classifier__learning_rate": 0.05,
+        "classifier__max_depth": 3,
+        "classifier__n_estimators": 100,
+        "classifier__subsample": 0.8
+      },
+      "cv_roc_auc_mean": 0.8317,
+      "cv_roc_auc_std": 0.0179,
+      "test_accuracy": 0.7597,
+      "test_precision": 0.6667,
+      "test_recall": 0.6296,
+      "test_f1": 0.6476,
+      "test_roc_auc": 0.8191,
+      "test_pr_auc": 0.6761
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "Glucose",
+      "importance_mean": 0.1553,
+      "importance_std": 0.03257
+    },
+    {
+      "feature": "BMI",
+      "importance_mean": 0.03139,
+      "importance_std": 0.01643
+    },
+    {
+      "feature": "Pregnancies",
+      "importance_mean": 0.02805,
+      "importance_std": 0.0086
+    },
+    {
+      "feature": "DiabetesPedigreeFunction",
+      "importance_mean": 0.01309,
+      "importance_std": 0.0051
+    },
+    {
+      "feature": "Age",
+      "importance_mean": 0.00498,
+      "importance_std": 0.00406
+    },
+    {
+      "feature": "Insulin",
+      "importance_mean": 0.00375,
+      "importance_std": 0.00165
+    },
+    {
+      "feature": "SkinThickness",
+      "importance_mean": 0.00067,
+      "importance_std": 0.00181
+    },
+    {
+      "feature": "BloodPressure",
+      "importance_mean": -4e-05,
+      "importance_std": 0.00147
+    }
+  ],
+  "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/diabetes/model.joblib",
+  "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/diabetes/metadata.json",
+  "trained_at_utc": "2026-11-28T15:33:41.661446+00:00",
+  "git_commit": "8006fea",
+  "model_format": "joblib",
+  "model_size_bytes": 4149,
+  "model_sha256": "d217c503e0a51411fc591c4d8ce17ebeda11872f8d29ef6e4a94d8fe7ffa97f4",
+  "sklearn_version": "1.9.1",
+  "python_version": "3.14.4",
+  "feature_names": [
+    "Pregnancies",
+    "Glucose",
+    "BloodPressure",
+    "SkinThickness",
+    "Insulin",
+    "BMI",
+    "DiabetesPedigreeFunction",
+    "Age"
+  ],
+  "positive_label": "Diabetes Positive",
+  "negative_label": "No Diabetes",
+  "reference_stats": {
+    "Pregnancies": {
+      "name": "Pregnancies",
+      "dtype": "int",
+      "mean": 3.8192182410423454,
+      "std": 3.311448216586372,
+      "min_val": 0.0,
+      "max_val": 17.0,
+      "q05": 0.0,
+      "q50": 3.0,
+      "q95": 10.0,
+      "categories": null
+    },
+    "Glucose": {
+      "name": "Glucose",
+      "dtype": "float",
+      "mean": 121.70163934426229,
+      "std": 30.07508904257987,
+      "min_val": 56.0,
+      "max_val": 199.0,
+      "q05": 80.45,
+      "q50": 117.0,
+      "q95": 180.54999999999995,
+      "categories": null
+    },
+    "BloodPressure": {
+      "name": "BloodPressure",
+      "dtype": "float",
+      "mean": 72.14551607445009,
+      "std": 12.501471021233865,
+      "min_val": 24.0,
+      "max_val": 122.0,
+      "q05": 52.0,
+      "q50": 72.0,
+      "q95": 90.0,
+      "categories": null
+    },
+    "SkinThickness": {
+      "name": "SkinThickness",
+      "dtype": "float",
+      "mean": 29.059225512528474,
+      "std": 10.507233665863389,
+      "min_val": 7.0,
+      "max_val": 99.0,
+      "q05": 13.0,
+      "q50": 29.0,
+      "q95": 46.0,
+      "categories": null
+    },
+    "Insulin": {
+      "name": "Insulin",
+      "dtype": "float",
+      "mean": 149.07716049382717,
+      "std": 107.06913468322114,
+      "min_val": 15.0,
+      "max_val": 744.0,
+      "q05": 40.150000000000006,
+      "q50": 125.0,
+      "q95": 357.2999999999994,
+      "categories": null
+    },
+    "BMI": {
+      "name": "BMI",
+      "dtype": "float",
+      "mean": 32.44892561983471,
+      "std": 6.869088960206289,
+      "min_val": 18.2,
+      "max_val": 67.1,
+      "q05": 22.12,
+      "q50": 32.4,
+      "q95": 44.08,
+      "categories": null
+    },
+    "DiabetesPedigreeFunction": {
+      "name": "DiabetesPedigreeFunction",
+      "dtype": "float",
+      "mean": 0.477428338762215,
+      "std": 0.33003119077476745,
+      "min_val": 0.084,
+      "max_val": 2.329,
+      "q05": 0.14065,
+      "q50": 0.3825,
+      "q95": 1.1301500000000002,
+      "categories": null
+    },
+    "Age": {
+      "name": "Age",
+      "dtype": "int",
+      "mean": 33.36644951140065,
+      "std": 11.82379790254742,
+      "min_val": 21.0,
+      "max_val": 81.0,
+      "q05": 21.0,
+      "q50": 29.0,
+      "q95": 58.0,
+      "categories": null
+    }
+  }
+}

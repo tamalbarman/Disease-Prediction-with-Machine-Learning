@@ -1,0 +1,264 @@
+{
+  "disease_key": "parkinsons",
+  "display_name": "Parkinson's Disease Prediction",
+  "best_model_name": "hist_gradient_boosting",
+  "calibration_method": "sigmoid",
+  "optimal_threshold": 0.75,
+  "dataset_summary": {
+    "disease_key": "parkinsons",
+    "raw_rows": 195,
+    "clean_rows": 195,
+    "duplicates_removed": 0,
+    "num_features": 22,
+    "positive_count": 147,
+    "negative_count": 48,
+    "missing_values_after_clean": 0
+  },
+  "train_metrics": {
+    "accuracy": 0.9744,
+    "precision": 1.0,
+    "recall": 0.9661,
+    "specificity": 1.0,
+    "f1": 0.9828,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "brier_score": 0.0153,
+    "log_loss": 0.1099,
+    "mcc": 0.9349,
+    "cohen_kappa": 0.9328,
+    "confusion_matrix": [
+      [
+        38,
+        0
+      ],
+      [
+        4,
+        114
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.8974,
+    "precision": 1.0,
+    "recall": 0.8621,
+    "specificity": 1.0,
+    "f1": 0.9259,
+    "roc_auc": 0.969,
+    "pr_auc": 0.9906,
+    "brier_score": 0.0651,
+    "log_loss": 0.2424,
+    "mcc": 0.7847,
+    "cohen_kappa": 0.7622,
+    "confusion_matrix": [
+      [
+        10,
+        0
+      ],
+      [
+        4,
+        25
+      ]
+    ]
+  },
+  "generalization_gap": {
+    "roc_auc_gap": 0.031,
+    "f1_gap": 0.0569
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "best_params": {
+        "classifier__C": 5.0
+      },
+      "cv_roc_auc_mean": 0.9049,
+      "cv_roc_auc_std": 0.0361,
+      "test_accuracy": 0.7949,
+      "test_precision": 0.92,
+      "test_recall": 0.7931,
+      "test_f1": 0.8519,
+      "test_roc_auc": 0.9276,
+      "test_pr_auc": 0.9753
+    },
+    {
+      "model_name": "random_forest",
+      "best_params": {
+        "classifier__max_depth": 8,
+        "classifier__min_samples_leaf": 1,
+        "classifier__n_estimators": 200
+      },
+      "cv_roc_auc_mean": 0.9407,
+      "cv_roc_auc_std": 0.0236,
+      "test_accuracy": 0.9487,
+      "test_precision": 0.9655,
+      "test_recall": 0.9655,
+      "test_f1": 0.9655,
+      "test_roc_auc": 0.9759,
+      "test_pr_auc": 0.9925
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "best_params": {
+        "classifier__l2_regularization": 0.0,
+        "classifier__learning_rate": 0.15,
+        "classifier__max_iter": 200,
+        "classifier__max_leaf_nodes": 15
+      },
+      "cv_roc_auc_mean": 0.9691,
+      "cv_roc_auc_std": 0.0199,
+      "test_accuracy": 0.9487,
+      "test_precision": 0.9655,
+      "test_recall": 0.9655,
+      "test_f1": 0.9655,
+      "test_roc_auc": 0.9759,
+      "test_pr_auc": 0.9929
+    },
+    {
+      "model_name": "svc_rbf",
+      "best_params": {
+        "classifier__estimator__C": 10.0,
+        "classifier__estimator__gamma": "auto"
+      },
+      "cv_roc_auc_mean": 0.9454,
+      "cv_roc_auc_std": 0.0384,
+      "test_accuracy": 0.8718,
+      "test_precision": 0.9286,
+      "test_recall": 0.8966,
+      "test_f1": 0.9123,
+      "test_roc_auc": 0.9207,
+      "test_pr_auc": 0.9752
+    },
+    {
+      "model_name": "xgboost",
+      "best_params": {
+        "classifier__learning_rate": 0.1,
+        "classifier__max_depth": 5,
+        "classifier__n_estimators": 100,
+        "classifier__subsample": 0.8
+      },
+      "cv_roc_auc_mean": 0.966,
+      "cv_roc_auc_std": 0.0159,
+      "test_accuracy": 0.9231,
+      "test_precision": 0.9333,
+      "test_recall": 0.9655,
+      "test_f1": 0.9492,
+      "test_roc_auc": 0.9897,
+      "test_pr_auc": 0.9968
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "MDVP:Fhi(Hz)",
+      "importance_mean": 0.0931,
+      "importance_std": 0.04318
+    },
+    {
+      "feature": "spread2",
+      "importance_mean": 0.04345,
+      "importance_std": 0.01927
+    },
+    {
+      "feature": "MDVP:Fo(Hz)",
+      "importance_mean": 0.02034,
+      "importance_std": 0.01475
+    },
+    {
+      "feature": "DFA",
+      "importance_mean": 0.01517,
+      "importance_std": 0.00727
+    },
+    {
+      "feature": "PPE",
+      "importance_mean": 0.00828,
+      "importance_std": 0.00516
+    },
+    {
+      "feature": "spread1",
+      "importance_mean": 0.00207,
+      "importance_std": 0.01301
+    },
+    {
+      "feature": "MDVP:PPQ",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "Jitter:DDP",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "MDVP:Shimmer",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "Shimmer:DDA",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "HNR",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "MDVP:Jitter(%)",
+      "importance_mean": -0.00034,
+      "importance_std": 0.00103
+    },
+    {
+      "feature": "MDVP:Jitter(Abs)",
+      "importance_mean": -0.00034,
+      "importance_std": 0.00103
+    },
+    {
+      "feature": "Shimmer:APQ5",
+      "importance_mean": -0.00103,
+      "importance_std": 0.00158
+    },
+    {
+      "feature": "RPDE",
+      "importance_mean": -0.00103,
+      "importance_std": 0.00158
+    },
+    {
+      "feature": "MDVP:Flo(Hz)",
+      "importance_mean": -0.00138,
+      "importance_std": 0.00169
+    },
+    {
+      "feature": "MDVP:APQ",
+      "importance_mean": -0.00138,
+      "importance_std": 0.00384
+    },
+    {
+      "feature": "MDVP:Shimmer(dB)",
+      "importance_mean": -0.00241,
+      "importance_std": 0.0031
+    },
+    {
+      "feature": "Shimmer:APQ3",
+      "importance_mean": -0.00276,
+      "importance_std": 0.00431
+    },
+    {
+      "feature": "MDVP:RAP",
+      "importance_mean": -0.00414,
+      "importance_std": 0.00669
+    },
+    {
+      "feature": "D2",
+      "importance_mean": -0.00862,
+      "importance_std": 0.0082
+    },
+    {
+      "feature": "NHR",
+      "importance_mean": -0.00931,
+      "importance_std": 0.0031
+    }
+  ],
+  "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/model.joblib",
+  "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/metadata.json",
+  "trained_at_utc": "2026-11-28T15:34:18.794594+00:00",
+  "git_commit": "8006fea"
+}

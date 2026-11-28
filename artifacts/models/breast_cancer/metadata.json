@@ -1,0 +1,705 @@
+{
+  "disease_key": "breast_cancer",
+  "display_name": "Breast Cancer Classification",
+  "best_model_name": "logistic_regression",
+  "calibration_method": "isotonic",
+  "optimal_threshold": 0.52,
+  "dataset_summary": {
+    "disease_key": "breast_cancer",
+    "raw_rows": 569,
+    "clean_rows": 569,
+    "duplicates_removed": 0,
+    "num_features": 30,
+    "positive_count": 212,
+    "negative_count": 357,
+    "missing_values_after_clean": 0
+  },
+  "train_metrics": {
+    "accuracy": 0.9868,
+    "precision": 0.994,
+    "recall": 0.9706,
+    "specificity": 0.9965,
+    "f1": 0.9821,
+    "roc_auc": 0.9976,
+    "pr_auc": 0.9962,
+    "brier_score": 0.0109,
+    "log_loss": 0.0429,
+    "mcc": 0.9719,
+    "cohen_kappa": 0.9717,
+    "confusion_matrix": [
+      [
+        284,
+        1
+      ],
+      [
+        5,
+        165
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.9912,
+    "precision": 1.0,
+    "recall": 0.9762,
+    "specificity": 1.0,
+    "f1": 0.988,
+    "roc_auc": 0.998,
+    "pr_auc": 0.997,
+    "brier_score": 0.0131,
+    "log_loss": 0.0526,
+    "mcc": 0.9812,
+    "cohen_kappa": 0.9811,
+    "confusion_matrix": [
+      [
+        72,
+        0
+      ],
+      [
+        1,
+        41
+      ]
+    ]
+  },
+  "generalization_gap": {
+    "roc_auc_gap": -0.0004,
+    "f1_gap": -0.0059
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "best_params": {
+        "classifier__C": 0.5
+      },
+      "cv_roc_auc_mean": 0.9953,
+      "cv_roc_auc_std": 0.005,
+      "test_accuracy": 0.9825,
+      "test_precision": 0.9762,
+      "test_recall": 0.9762,
+      "test_f1": 0.9762,
+      "test_roc_auc": 0.9977,
+      "test_pr_auc": 0.9966
+    },
+    {
+      "model_name": "random_forest",
+      "best_params": {
+        "classifier__max_depth": 8,
+        "classifier__min_samples_leaf": 1,
+        "classifier__n_estimators": 200
+      },
+      "cv_roc_auc_mean": 0.9898,
+      "cv_roc_auc_std": 0.0055,
+      "test_accuracy": 0.9737,
+      "test_precision": 1.0,
+      "test_recall": 0.9286,
+      "test_f1": 0.963,
+      "test_roc_auc": 0.998,
+      "test_pr_auc": 0.9967
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "best_params": {
+        "classifier__l2_regularization": 0.0,
+        "classifier__learning_rate": 0.15,
+        "classifier__max_iter": 200,
+        "classifier__max_leaf_nodes": 15
+      },
+      "cv_roc_auc_mean": 0.9943,
+      "cv_roc_auc_std": 0.0031,
+      "test_accuracy": 0.9737,
+      "test_precision": 1.0,
+      "test_recall": 0.9286,
+      "test_f1": 0.963,
+      "test_roc_auc": 0.9964,
+      "test_pr_auc": 0.9951
+    },
+    {
+      "model_name": "svc_rbf",
+      "best_params": {
+        "classifier__estimator__C": 1.0,
+        "classifier__estimator__gamma": "scale"
+      },
+      "cv_roc_auc_mean": 0.9953,
+      "cv_roc_auc_std": 0.0048,
+      "test_accuracy": 0.9737,
+      "test_precision": 0.9756,
+      "test_recall": 0.9524,
+      "test_f1": 0.9639,
+      "test_roc_auc": 0.996,
+      "test_pr_auc": 0.9943
+    },
+    {
+      "model_name": "xgboost",
+      "best_params": {
+        "classifier__learning_rate": 0.1,
+        "classifier__max_depth": 3,
+        "classifier__n_estimators": 200,
+        "classifier__subsample": 0.8
+      },
+      "cv_roc_auc_mean": 0.9941,
+      "cv_roc_auc_std": 0.0044,
+      "test_accuracy": 0.9737,
+      "test_precision": 1.0,
+      "test_recall": 0.9286,
+      "test_f1": 0.963,
+      "test_roc_auc": 0.9931,
+      "test_pr_auc": 0.9921
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "area_se",
+      "importance_mean": 0.01002,
+      "importance_std": 0.00598
+    },
+    {
+      "feature": "symmetry_worst",
+      "importance_mean": 0.00852,
+      "importance_std": 0.00314
+    },
+    {
+      "feature": "area_worst",
+      "importance_mean": 0.00584,
+      "importance_std": 0.00326
+    },
+    {
+      "feature": "concavity_worst",
+      "importance_mean": 0.00559,
+      "importance_std": 0.00243
+    },
+    {
+      "feature": "concave points_worst",
+      "importance_mean": 0.00544,
+      "importance_std": 0.00193
+    },
+    {
+      "feature": "radius_worst",
+      "importance_mean": 0.00508,
+      "importance_std": 0.00198
+    },
+    {
+      "feature": "concave points_mean",
+      "importance_mean": 0.00491,
+      "importance_std": 0.00261
+    },
+    {
+      "feature": "perimeter_worst",
+      "importance_mean": 0.00465,
+      "importance_std": 0.00175
+    },
+    {
+      "feature": "smoothness_worst",
+      "importance_mean": 0.00432,
+      "importance_std": 0.00166
+    },
+    {
+      "feature": "concavity_mean",
+      "importance_mean": 0.00428,
+      "importance_std": 0.00238
+    },
+    {
+      "feature": "texture_worst",
+      "importance_mean": 0.00405,
+      "importance_std": 0.00347
+    },
+    {
+      "feature": "symmetry_se",
+      "importance_mean": 0.00395,
+      "importance_std": 0.0004
+    },
+    {
+      "feature": "perimeter_mean",
+      "importance_mean": 0.00387,
+      "importance_std": 0.00205
+    },
+    {
+      "feature": "fractal_dimension_worst",
+      "importance_mean": 0.00385,
+      "importance_std": 0.00124
+    },
+    {
+      "feature": "smoothness_se",
+      "importance_mean": 0.00374,
+      "importance_std": 0.00126
+    },
+    {
+      "feature": "compactness_worst",
+      "importance_mean": 0.00374,
+      "importance_std": 0.00125
+    },
+    {
+      "feature": "texture_se",
+      "importance_mean": 0.00369,
+      "importance_std": 0.00124
+    },
+    {
+      "feature": "area_mean",
+      "importance_mean": 0.00359,
+      "importance_std": 0.00233
+    },
+    {
+      "feature": "radius_mean",
+      "importance_mean": 0.00339,
+      "importance_std": 0.00232
+    },
+    {
+      "feature": "smoothness_mean",
+      "importance_mean": 0.00304,
+      "importance_std": 0.00204
+    },
+    {
+      "feature": "radius_se",
+      "importance_mean": 0.00288,
+      "importance_std": 0.00255
+    },
+    {
+      "feature": "concave points_se",
+      "importance_mean": 0.00288,
+      "importance_std": 0.00261
+    },
+    {
+      "feature": "fractal_dimension_se",
+      "importance_mean": 0.00265,
+      "importance_std": 0.00318
+    },
+    {
+      "feature": "compactness_se",
+      "importance_mean": 0.00222,
+      "importance_std": 0.00244
+    },
+    {
+      "feature": "perimeter_se",
+      "importance_mean": 0.00179,
+      "importance_std": 0.00205
+    },
+    {
+      "feature": "concavity_se",
+      "importance_mean": 0.00167,
+      "importance_std": 0.00205
+    },
+    {
+      "feature": "fractal_dimension_mean",
+      "importance_mean": 0.00083,
+      "importance_std": 0.00166
+    },
+    {
+      "feature": "compactness_mean",
+      "importance_mean": 0.0004,
+      "importance_std": 0.0012
+    },
+    {
+      "feature": "texture_mean",
+      "importance_mean": 0.00035,
+      "importance_std": 0.00173
+    },
+    {
+      "feature": "symmetry_mean",
+      "importance_mean": 0.0003,
+      "importance_std": 0.00023
+    }
+  ],
+  "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/breast_cancer/model.joblib",
+  "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/breast_cancer/metadata.json",
+  "trained_at_utc": "2026-11-28T15:34:42.942886+00:00",
+  "git_commit": "8006fea",
+  "model_format": "joblib",
+  "model_size_bytes": 7280,
+  "model_sha256": "b74007dbe05eadd865993875217c317c62011314904b0e446889e19bd77f3240",
+  "sklearn_version": "1.9.1",
+  "python_version": "3.14.4",
+  "feature_names": [
+    "radius_mean",
+    "texture_mean",
+    "perimeter_mean",
+    "area_mean",
+    "smoothness_mean",
+    "compactness_mean",
+    "concavity_mean",
+    "concave points_mean",
+    "symmetry_mean",
+    "fractal_dimension_mean",
+    "radius_se",
+    "texture_se",
+    "perimeter_se",
+    "area_se",
+    "smoothness_se",
+    "compactness_se",
+    "concavity_se",
+    "concave points_se",
+    "symmetry_se",
+    "fractal_dimension_se",
+    "radius_worst",
+    "texture_worst",
+    "perimeter_worst",
+    "area_worst",
+    "smoothness_worst",
+    "compactness_worst",
+    "concavity_worst",
+    "concave points_worst",
+    "symmetry_worst",
+    "fractal_dimension_worst"
+  ],
+  "positive_label": "Malignant",
+  "negative_label": "Benign",
+  "reference_stats": {
+    "radius_mean": {
+      "name": "radius_mean",
+      "dtype": "float",
+      "mean": 14.166076923076924,
+      "std": 3.575145842966192,
+      "min_val": 6.981,
+      "max_val": 28.11,
+      "q05": 9.5481,
+      "q50": 13.34,
+      "q95": 20.593,
+      "categories": null
+    },
+    "texture_mean": {
+      "name": "texture_mean",
+      "dtype": "float",
+      "mean": 19.417692307692306,
+      "std": 4.285935362007162,
+      "min_val": 9.71,
+      "max_val": 39.28,
+      "q05": 13.113999999999999,
+      "q50": 18.9,
+      "q95": 27.26699999999998,
+      "categories": null
+    },
+    "perimeter_mean": {
+      "name": "perimeter_mean",
+      "dtype": "float",
+      "mean": 92.21586813186812,
+      "std": 24.6899414867669,
+      "min_val": 43.79,
+      "max_val": 188.5,
+      "q05": 60.613,
+      "q50": 86.18,
+      "q95": 137.37999999999997,
+      "categories": null
+    },
+    "area_mean": {
+      "name": "area_mean",
+      "dtype": "float",
+      "mean": 659.5782417582418,
+      "std": 360.0224032546589,
+      "min_val": 143.5,
+      "max_val": 2501.0,
+      "q05": 279.3,
+      "q50": 546.4,
+      "q95": 1319.3,
+      "categories": null
+    },
+    "smoothness_mean": {
+      "name": "smoothness_mean",
+      "dtype": "float",
+      "mean": 0.09599294505494504,
+      "std": 0.014293957445666316,
+      "min_val": 0.06251,
+      "max_val": 0.1634,
+      "q05": 0.074665,
+      "q50": 0.09524,
+      "q95": 0.1186,
+      "categories": null
+    },
+    "compactness_mean": {
+      "name": "compactness_mean",
+      "dtype": "float",
+      "mean": 0.10383485714285715,
+      "std": 0.05385095918959042,
+      "min_val": 0.01938,
+      "max_val": 0.3454,
+      "q05": 0.040415,
+      "q50": 0.09228,
+      "q95": 0.2092699999999999,
+      "categories": null
+    },
+    "concavity_mean": {
+      "name": "concavity_mean",
+      "dtype": "float",
+      "mean": 0.08918428285714286,
+      "std": 0.08160817457896849,
+      "min_val": 0.0,
+      "max_val": 0.4268,
+      "q05": 0.004235400000000003,
+      "q50": 0.0594,
+      "q95": 0.2448,
+      "categories": null
+    },
+    "concave points_mean": {
+      "name": "concave points_mean",
+      "dtype": "float",
+      "mean": 0.0490145978021978,
+      "std": 0.03964233748792279,
+      "min_val": 0.0,
+      "max_val": 0.2012,
+      "q05": 0.0053620000000000004,
+      "q50": 0.03334,
+      "q95": 0.12607999999999997,
+      "categories": null
+    },
+    "symmetry_mean": {
+      "name": "symmetry_mean",
+      "dtype": "float",
+      "mean": 0.18149714285714286,
+      "std": 0.02761585252202172,
+      "min_val": 0.106,
+      "max_val": 0.304,
+      "q05": 0.14078000000000002,
+      "q50": 0.1799,
+      "q95": 0.23192999999999986,
+      "categories": null
+    },
+    "fractal_dimension_mean": {
+      "name": "fractal_dimension_mean",
+      "dtype": "float",
+      "mean": 0.06271481318681318,
+      "std": 0.006962934577614083,
+      "min_val": 0.05024,
+      "max_val": 0.09744,
+      "q05": 0.054196,
+      "q50": 0.0613,
+      "q95": 0.07643799999999998,
+      "categories": null
+    },
+    "radius_se": {
+      "name": "radius_se",
+      "dtype": "float",
+      "mean": 0.4111872527472527,
+      "std": 0.2898637344353451,
+      "min_val": 0.1115,
+      "max_val": 2.873,
+      "q05": 0.15868000000000002,
+      "q50": 0.3274,
+      "q95": 0.9842199999999995,
+      "categories": null
+    },
+    "texture_se": {
+      "name": "texture_se",
+      "dtype": "float",
+      "mean": 1.217881978021978,
+      "std": 0.5517048705229317,
+      "min_val": 0.3602,
+      "max_val": 4.885,
+      "q05": 0.54952,
+      "q50": 1.139,
+      "q95": 2.1781999999999995,
+      "categories": null
+    },
+    "perimeter_se": {
+      "name": "perimeter_se",
+      "dtype": "float",
+      "mean": 2.9115687912087918,
+      "std": 2.120784564278267,
+      "min_val": 0.757,
+      "max_val": 21.98,
+      "q05": 1.1379000000000001,
+      "q50": 2.31,
+      "q95": 7.2265,
+      "categories": null
+    },
+    "area_se": {
+      "name": "area_se",
+      "dtype": "float",
+      "mean": 41.27910329670329,
+      "std": 48.33097570059751,
+      "min_val": 6.802,
+      "max_val": 542.2,
+      "q05": 11.36,
+      "q50": 24.87,
+      "q95": 117.26999999999987,
+      "categories": null
+    },
+    "smoothness_se": {
+      "name": "smoothness_se",
+      "dtype": "float",
+      "mean": 0.006895252747252748,
+      "std": 0.002851470755239646,
+      "min_val": 0.001713,
+      "max_val": 0.03113,
+      "q05": 0.0036473,
+      "q50": 0.006261,
+      "q95": 0.012079999999999995,
+      "categories": null
+    },
+    "compactness_se": {
+      "name": "compactness_se",
+      "dtype": "float",
+      "mean": 0.025323432967032967,
+      "std": 0.017604664703992863,
+      "min_val": 0.002252,
+      "max_val": 0.1064,
+      "q05": 0.0079156,
+      "q50": 0.02016,
+      "q95": 0.06091499999999996,
+      "categories": null
+    },
+    "concavity_se": {
+      "name": "concavity_se",
+      "dtype": "float",
+      "mean": 0.03201755076923077,
+      "std": 0.03169439851379008,
+      "min_val": 0.0,
+      "max_val": 0.396,
+      "q05": 0.0027579000000000006,
+      "q50": 0.02586,
+      "q95": 0.079263,
+      "categories": null
+    },
+    "concave points_se": {
+      "name": "concave points_se",
+      "dtype": "float",
+      "mean": 0.011690617582417583,
+      "std": 0.0062823507239402,
+      "min_val": 0.0,
+      "max_val": 0.05279,
+      "q05": 0.0035984000000000003,
+      "q50": 0.01091,
+      "q95": 0.022856999999999995,
+      "categories": null
+    },
+    "symmetry_se": {
+      "name": "symmetry_se",
+      "dtype": "float",
+      "mean": 0.0204266989010989,
+      "std": 0.008301452158911843,
+      "min_val": 0.007882,
+      "max_val": 0.07895,
+      "q05": 0.011508000000000001,
+      "q50": 0.0187,
+      "q95": 0.03442299999999998,
+      "categories": null
+    },
+    "fractal_dimension_se": {
+      "name": "fractal_dimension_se",
+      "dtype": "float",
+      "mean": 0.003766038021978022,
+      "std": 0.0026291028502456334,
+      "min_val": 0.0008948,
+      "max_val": 0.02984,
+      "q05": 0.0014644,
+      "q50": 0.003131,
+      "q95": 0.007816199999999987,
+      "categories": null
+    },
+    "radius_worst": {
+      "name": "radius_worst",
+      "dtype": "float",
+      "mean": 16.351514285714288,
+      "std": 4.895648476314663,
+      "min_val": 7.93,
+      "max_val": 36.04,
+      "q05": 10.552,
+      "q50": 14.92,
+      "q95": 25.686,
+      "categories": null
+    },
+    "texture_worst": {
+      "name": "texture_worst",
+      "dtype": "float",
+      "mean": 25.90487912087912,
+      "std": 6.072847254508961,
+      "min_val": 12.02,
+      "max_val": 49.54,
+      "q05": 16.907,
+      "q50": 25.48,
+      "q95": 36.288,
+      "categories": null
+    },
+    "perimeter_worst": {
+      "name": "perimeter_worst",
+      "dtype": "float",
+      "mean": 107.86048351648353,
+      "std": 34.13844252141843,
+      "min_val": 50.41,
+      "max_val": 251.2,
+      "q05": 67.61200000000001,
+      "q50": 97.65,
+      "q95": 176.64999999999998,
+      "categories": null
+    },
+    "area_worst": {
+      "name": "area_worst",
+      "dtype": "float",
+      "mean": 890.5692307692308,
+      "std": 581.7058880535004,
+      "min_val": 185.2,
+      "max_val": 4254.0,
+      "q05": 334.61,
+      "q50": 683.4,
+      "q95": 2019.8999999999999,
+      "categories": null
+    },
+    "smoothness_worst": {
+      "name": "smoothness_worst",
+      "dtype": "float",
+      "mean": 0.13208303296703297,
+      "std": 0.023455373508121897,
+      "min_val": 0.07117,
+      "max_val": 0.2226,
+      "q05": 0.095319,
+      "q50": 0.1311,
+      "q95": 0.17141999999999993,
+      "categories": null
+    },
+    "compactness_worst": {
+      "name": "compactness_worst",
+      "dtype": "float",
+      "mean": 0.25552947252747255,
+      "std": 0.15822586358561638,
+      "min_val": 0.02729,
+      "max_val": 1.058,
+      "q05": 0.07091900000000001,
+      "q50": 0.2167,
+      "q95": 0.5684699999999994,
+      "categories": null
+    },
+    "concavity_worst": {
+      "name": "concavity_worst",
+      "dtype": "float",
+      "mean": 0.27516636703296704,
+      "std": 0.21183314368274303,
+      "min_val": 0.0,
+      "max_val": 1.252,
+      "q05": 0.016134000000000006,
+      "q50": 0.2298,
+      "q95": 0.6843799999999999,
+      "categories": null
+    },
+    "concave points_worst": {
+      "name": "concave points_worst",
+      "dtype": "float",
+      "mean": 0.11549070549450549,
+      "std": 0.06677035672401135,
+      "min_val": 0.0,
+      "max_val": 0.291,
+      "q05": 0.023333000000000007,
+      "q50": 0.101,
+      "q95": 0.24306,
+      "categories": null
+    },
+    "symmetry_worst": {
+      "name": "symmetry_worst",
+      "dtype": "float",
+      "mean": 0.2913637362637363,
+      "std": 0.06297407475727483,
+      "min_val": 0.1565,
+      "max_val": 0.6638,
+      "q05": 0.21183000000000002,
+      "q50": 0.2823,
+      "q95": 0.40876,
+      "categories": null
+    },
+    "fractal_dimension_worst": {
+      "name": "fractal_dimension_worst",
+      "dtype": "float",
+      "mean": 0.0841236923076923,
+      "std": 0.018148675899809178,
+      "min_val": 0.05504,
+      "max_val": 0.2075,
+      "q05": 0.06279799999999999,
+      "q50": 0.08009,
+      "q95": 0.11896,
+      "categories": null
+    }
+  }
+}

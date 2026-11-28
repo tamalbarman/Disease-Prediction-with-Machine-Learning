@@ -1,44 +1,141 @@
-# Multiple Disease Prediction System
+# MedDetectives — Multi-Disease ML Pipeline
 
-## Overview
+A production-grade machine learning pipeline for predicting **Diabetes**, **Heart Disease**, **Parkinson's Disease**, **Breast Cancer**, and **Lung Cancer** from clinical and biomedical measurements.
 
-This web application predicts multiple diseases including Diabetes, Heart Disease, and Parkinson's Disease based on user input. It provides a user-friendly interface to input relevant data for each prediction.
+Originally built as a college project with standalone Jupyter notebooks and a Streamlit script, this repository has been re-architected into a modular, leak-free, calibrated, and drift-monitored ML system with a FastAPI REST service, bespoke ClinicalML Web UI, SQLite prediction audit log, automated tests, Docker support, and GitHub Actions CI.
 
-## Getting Started
+## Architecture
 
-1. Install the required dependencies:
+```mermaid
+flowchart LR
+    A["CSV Datasets"] --> B["loader.py (Clean & Deduplicate)"]
+    B --> C["ColumnTransformer (Median/Mode Impute + RobustScaler + OHE)"]
+    C --> D["5-Fold Stratified GridSearchCV (LR, RF, HistGB, SVC, XGBoost)"]
+    D --> E["CalibratedClassifierCV + OOF Threshold Tuning"]
+    E --> F["artifacts/models/ (.joblib + SHA-256 metadata.json)"]
+    F --> G["DiseasePredictor (DataFrame API + Drift + Local Impact)"]
+    G --> H["FastAPI (/predict, /model-card, /metrics, /monitoring/audit)"]
+    H --> I["ClinicalML Web UI (/)"]
+```
 
-2. Run the application:
+## Before vs. After (Learning Showcase)
 
-## Login
+| Area | Original College Project | Production ML Pipeline |
+| :--- | :--- | :--- |
+| **Data Leakage** | `StandardScaler` fit before split; 723 duplicate rows in `heart.csv` | `ColumnTransformer` fit strictly inside CV folds; pre-split deduplication |
+| **Feature Bugs** | `id` kept in Breast Cancer; `GENDER` omitted at inference in Lung Cancer | Typed `FeatureSpec` schemas shared across training, API, and UI |
+| **Model Selection** | Single untuned `SVC` / `LogisticRegression` | 5-model `StratifiedKFold` `GridSearchCV` + `CalibratedClassifierCV` |
+| **Serialization** | Legacy `.sav` pickle with hardcoded `C:\Users\...` paths | Compressed `.joblib` + `SHA-256` integrity verification |
+| **Observability** | None | Drift warnings, per-patient local impact, `/metrics`, SQLite audit log |
 
-To access the application, a login section has been added to ensure secure access. The default login credentials are:
+## Key Modern ML Enhancements
 
-- Username: `your_username`
-- Password: `your_password`
+- **Leak-Free `scikit-learn` Pipelines**: `ColumnTransformer` + `Pipeline` with `SimpleImputer(median/most_frequent)`, `RobustScaler`, and `OneHotEncoder(handle_unknown="ignore")` fitted strictly inside cross-validation folds.
+- **Data Quality & Deduplication**: Automated column normalization, ID/unnamed column removal, domain-aware zero-to-NaN handling (for Pima Diabetes clinical measurements), and pre-split deduplication (e.g., removing 723 duplicate rows in `heart.csv` and 33 in `lung cancer.csv` to prevent train-test leakage).
+- **Automated Model Selection**: Compares **Logistic Regression**, **Random Forest**, **HistGradientBoosting**, and **RBF SVC** via `StratifiedKFold` `GridSearchCV` optimizing `roc_auc`.
+- **Probability Calibration & Threshold Tuning**: Wraps winning pipelines in `CalibratedClassifierCV` (`isotonic` or `sigmoid`) and selects F1-optimal decision thresholds on out-of-fold predictions.
+- **Explainability & Drift Monitoring**: Computes model-agnostic **Permutation Feature Importance** on held-out test sets and profiles training distributions to flag out-of-range or extreme z-score inputs at inference time.
+- **Production Serving**: Versioned `.joblib` + JSON metadata registry with SHA-256 verification, **FastAPI** REST API with Pydantic validation, bespoke **ClinicalML Web UI** served at `/`, **Docker**, and **GitHub Actions** CI.
 
-## Usage
+## Model Benchmarks (Held-Out Test Set)
 
-1. Upon successful login, you can navigate through different disease prediction sections using the sidebar.
-2. Input the required data for the selected disease prediction.
-3. Click the corresponding prediction button to get the test result.
+| Disease | Winning Model | Calibration | Threshold | ROC-AUC | PR-AUC | F1 Score | Brier Score |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Diabetes** | `logistic_regression` | `isotonic` | 0.56 | 0.8143 | 0.6692 | 0.5474 | 0.1754 |
+| **Heart Disease** | `svc_rbf` | `sigmoid` | 0.44 | 0.8658 | 0.8794 | 0.7879 | 0.1501 |
+| **Parkinson's** | `hist_gradient_boosting` | `sigmoid` | 0.75 | 0.9690 | 0.9906 | 0.9259 | 0.0651 |
+| **Breast Cancer** | `logistic_regression` | `isotonic` | 0.52 | 0.9980 | 0.9970 | 0.9880 | 0.0131 |
+| **Lung Cancer** | `logistic_regression` | `sigmoid` | 0.34 | 0.9688 | 0.9951 | 0.9400 | 0.0572 |
 
-## Models
+## Project Structure
 
-The application uses pre-trained machine-learning models for disease prediction. These models are loaded using the `pickle` library.
+```text
+├── frontend/                     # ClinicalML Web UI (served at /)
+├── artifacts/
+│   ├── models/<disease>/         # Registered calibrated pipelines (model.joblib + metadata.json)
+│   └── reports/                  # Per-disease evaluation & benchmark_summary.json
+├── data_sets/                    # Raw CSV datasets for all 5 diseases
+├── src/disease_prediction/
+│   ├── api/app.py                # FastAPI REST inference service
+│   ├── data/loader.py            # Dataset loading, normalization, deduplication, validation
+│   ├── inference/predictor.py    # Schema-validated, drift-aware prediction service
+│   ├── monitoring/drift.py       # Training distribution profiling & inference drift checks
+│   ├── pipelines/builder.py      # ColumnTransformer & candidate model definitions
+│   ├── training/trainer.py       # Stratified CV, tuning, calibration, threshold & importance
+│   ├── cli.py                    # CLI entrypoint (`train`, `evaluate`, `predict`)
+│   └── config.py                 # Typed disease configs & clinical feature schemas
+├── tests/                        # Unit & integration tests (pytest)
+├── .github/workflows/ci.yml      # GitHub Actions CI (ruff + pytest)
+├── Dockerfile                    # Container image for FastAPI serving
+└── pyproject.toml                # Package metadata, dependencies, ruff & pytest config
+```
 
-## Dependencies
+## How Data Is Collected, Processed & Stored
 
-- `streamlit`: Web application framework for creating interactive apps.
-- `streamlit_option_menu`: Custom streamlit component for dropdown menus.
+1. **Raw Datasets (`data_sets/`)**:
+   - Clinical and biomedical CSV files for all 5 diseases (`diabetes dataset.csv`, `heart.csv`, `parkinsons.csv`, `breast_cancer.csv`, `lung cancer.csv`) are stored under `data_sets/`.
+   - New or updated CSVs can be dropped into `data_sets/` as long as they match the `FeatureSpec` schema in `src/disease_prediction/config.py`.
+2. **Ingestion & Cleaning (`src/disease_prediction/data/loader.py`)**:
+   - Normalizes column names (e.g., strips trailing spaces), removes ID/unnamed columns (`id`, `Unnamed: 32`, `name`), deduplicates rows *before* splitting to prevent train-test leakage, and converts domain-impossible zeros (e.g., `Glucose=0`) to `NaN` for median imputation.
+3. **Inference Audit Storage (`artifacts/audit_log.sqlite3`)**:
+   - Every `/predict/{disease_key}` API call logs anonymized input features, calibrated probability, risk tier, and drift warning count to `artifacts/audit_log.sqlite3` (queryable at `GET /monitoring/audit`).
 
-## Developer
+## How Models Are Trained & Stored
 
-- Tamal Barman | Ankita Mitra | Kabita Singh | Ranjit Kumar Yadav
+1. **Trigger Training**:
+   ```bash
+   make train
+   # or: PYTHONPATH=src python3 -m disease_prediction.cli train
+   ```
+2. **Training Pipeline (`src/disease_prediction/training/trainer.py`)**:
+   - **80/20 Stratified Split** (`train_test_split(..., stratify=y, random_state=42)`).
+   - **5-Fold Stratified CV (`GridSearchCV`)**: Evaluates `logistic_regression`, `random_forest`, `hist_gradient_boosting`, `svc_rbf`, and `xgboost` with `ColumnTransformer` (`SimpleImputer` + `RobustScaler` + `OneHotEncoder`) fitted strictly inside each fold.
+   - **Calibration & Thresholding**: Wraps the best pipeline in `CalibratedClassifierCV` (`isotonic` or `sigmoid`) and selects the F1-optimal threshold on out-of-fold probabilities.
+   - **Evaluation**: Computes Train vs. Test Set metrics, `generalization_gap`, `permutation_importance`, and training reference distribution stats.
+3. **Artifact Storage (`artifacts/`)**:
+   - `artifacts/models/<disease>/model.joblib` — Compressed (`compress=3`) calibrated pipeline.
+   - `artifacts/models/<disease>/metadata.json` — Feature schema, optimal threshold, `model_sha256`, `model_size_bytes`, `sklearn_version`, reference drift stats, and Train/Test metrics.
+   - `artifacts/registry.json` — Central manifest indexing all 5 registered models.
+   - `artifacts/reports/*.json` — Per-disease evaluation reports and `benchmark_summary.json`.
 
-## Acknowledgments
+## Quickstart
 
-- Icons by [Iconmonstr](https://iconmonstr.com/)
+### One-Click Launch
 
-## Website Screenshot
-<img src="./Presentation/Disease Prediction with Machine Learning.png" alt="Website Screenshot">
+- **Windows**: Double-click `run_meddetectives.bat` (auto-trains if needed, opens `http://localhost:8000`, and starts the server).
+- **Linux / macOS**: Run `./run_meddetectives.sh`.
+
+### Manual Setup in Your Active Environment
+
+Activate your Python environment (e.g. `activate-ai`) and install the package:
+
+```bash
+pip install -e ".[dev]"
+```
+
+### 2. Train & Evaluate All Models
+
+```bash
+PYTHONPATH=src python -m disease_prediction.cli train
+PYTHONPATH=src python -m disease_prediction.cli evaluate
+```
+
+### 3. Run the Web UI & FastAPI Service
+
+```bash
+make serve
+```
+
+- **ClinicalML Web UI**: `http://localhost:8000`
+- **Interactive OpenAPI Docs**: `http://localhost:8000/docs`
+
+### 4. Run Linting & Tests
+
+```bash
+make lint
+make test
+```
+
+## Developers
+
+- **Tamal Barman** | Ankita Mitra | Kabita Singh | Ranjit Kumar Yadav

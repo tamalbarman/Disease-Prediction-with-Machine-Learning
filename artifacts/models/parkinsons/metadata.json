@@ -1,0 +1,561 @@
+{
+  "disease_key": "parkinsons",
+  "display_name": "Parkinson's Disease Prediction",
+  "best_model_name": "hist_gradient_boosting",
+  "calibration_method": "sigmoid",
+  "optimal_threshold": 0.75,
+  "dataset_summary": {
+    "disease_key": "parkinsons",
+    "raw_rows": 195,
+    "clean_rows": 195,
+    "duplicates_removed": 0,
+    "num_features": 22,
+    "positive_count": 147,
+    "negative_count": 48,
+    "missing_values_after_clean": 0
+  },
+  "train_metrics": {
+    "accuracy": 0.9744,
+    "precision": 1.0,
+    "recall": 0.9661,
+    "specificity": 1.0,
+    "f1": 0.9828,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "brier_score": 0.0153,
+    "log_loss": 0.1099,
+    "mcc": 0.9349,
+    "cohen_kappa": 0.9328,
+    "confusion_matrix": [
+      [
+        38,
+        0
+      ],
+      [
+        4,
+        114
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.8974,
+    "precision": 1.0,
+    "recall": 0.8621,
+    "specificity": 1.0,
+    "f1": 0.9259,
+    "roc_auc": 0.969,
+    "pr_auc": 0.9906,
+    "brier_score": 0.0651,
+    "log_loss": 0.2424,
+    "mcc": 0.7847,
+    "cohen_kappa": 0.7622,
+    "confusion_matrix": [
+      [
+        10,
+        0
+      ],
+      [
+        4,
+        25
+      ]
+    ]
+  },
+  "generalization_gap": {
+    "roc_auc_gap": 0.031,
+    "f1_gap": 0.0569
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "best_params": {
+        "classifier__C": 5.0
+      },
+      "cv_roc_auc_mean": 0.9049,
+      "cv_roc_auc_std": 0.0361,
+      "test_accuracy": 0.7949,
+      "test_precision": 0.92,
+      "test_recall": 0.7931,
+      "test_f1": 0.8519,
+      "test_roc_auc": 0.9276,
+      "test_pr_auc": 0.9753
+    },
+    {
+      "model_name": "random_forest",
+      "best_params": {
+        "classifier__max_depth": 8,
+        "classifier__min_samples_leaf": 1,
+        "classifier__n_estimators": 200
+      },
+      "cv_roc_auc_mean": 0.9407,
+      "cv_roc_auc_std": 0.0236,
+      "test_accuracy": 0.9487,
+      "test_precision": 0.9655,
+      "test_recall": 0.9655,
+      "test_f1": 0.9655,
+      "test_roc_auc": 0.9759,
+      "test_pr_auc": 0.9925
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "best_params": {
+        "classifier__l2_regularization": 0.0,
+        "classifier__learning_rate": 0.15,
+        "classifier__max_iter": 200,
+        "classifier__max_leaf_nodes": 15
+      },
+      "cv_roc_auc_mean": 0.9691,
+      "cv_roc_auc_std": 0.0199,
+      "test_accuracy": 0.9487,
+      "test_precision": 0.9655,
+      "test_recall": 0.9655,
+      "test_f1": 0.9655,
+      "test_roc_auc": 0.9759,
+      "test_pr_auc": 0.9929
+    },
+    {
+      "model_name": "svc_rbf",
+      "best_params": {
+        "classifier__estimator__C": 10.0,
+        "classifier__estimator__gamma": "auto"
+      },
+      "cv_roc_auc_mean": 0.9454,
+      "cv_roc_auc_std": 0.0384,
+      "test_accuracy": 0.8718,
+      "test_precision": 0.9286,
+      "test_recall": 0.8966,
+      "test_f1": 0.9123,
+      "test_roc_auc": 0.9207,
+      "test_pr_auc": 0.9752
+    },
+    {
+      "model_name": "xgboost",
+      "best_params": {
+        "classifier__learning_rate": 0.1,
+        "classifier__max_depth": 5,
+        "classifier__n_estimators": 100,
+        "classifier__subsample": 0.8
+      },
+      "cv_roc_auc_mean": 0.966,
+      "cv_roc_auc_std": 0.0159,
+      "test_accuracy": 0.9231,
+      "test_precision": 0.9333,
+      "test_recall": 0.9655,
+      "test_f1": 0.9492,
+      "test_roc_auc": 0.9897,
+      "test_pr_auc": 0.9968
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "MDVP:Fhi(Hz)",
+      "importance_mean": 0.0931,
+      "importance_std": 0.04318
+    },
+    {
+      "feature": "spread2",
+      "importance_mean": 0.04345,
+      "importance_std": 0.01927
+    },
+    {
+      "feature": "MDVP:Fo(Hz)",
+      "importance_mean": 0.02034,
+      "importance_std": 0.01475
+    },
+    {
+      "feature": "DFA",
+      "importance_mean": 0.01517,
+      "importance_std": 0.00727
+    },
+    {
+      "feature": "PPE",
+      "importance_mean": 0.00828,
+      "importance_std": 0.00516
+    },
+    {
+      "feature": "spread1",
+      "importance_mean": 0.00207,
+      "importance_std": 0.01301
+    },
+    {
+      "feature": "MDVP:PPQ",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "Jitter:DDP",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "MDVP:Shimmer",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "Shimmer:DDA",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "HNR",
+      "importance_mean": 0.0,
+      "importance_std": 0.0
+    },
+    {
+      "feature": "MDVP:Jitter(%)",
+      "importance_mean": -0.00034,
+      "importance_std": 0.00103
+    },
+    {
+      "feature": "MDVP:Jitter(Abs)",
+      "importance_mean": -0.00034,
+      "importance_std": 0.00103
+    },
+    {
+      "feature": "Shimmer:APQ5",
+      "importance_mean": -0.00103,
+      "importance_std": 0.00158
+    },
+    {
+      "feature": "RPDE",
+      "importance_mean": -0.00103,
+      "importance_std": 0.00158
+    },
+    {
+      "feature": "MDVP:Flo(Hz)",
+      "importance_mean": -0.00138,
+      "importance_std": 0.00169
+    },
+    {
+      "feature": "MDVP:APQ",
+      "importance_mean": -0.00138,
+      "importance_std": 0.00384
+    },
+    {
+      "feature": "MDVP:Shimmer(dB)",
+      "importance_mean": -0.00241,
+      "importance_std": 0.0031
+    },
+    {
+      "feature": "Shimmer:APQ3",
+      "importance_mean": -0.00276,
+      "importance_std": 0.00431
+    },
+    {
+      "feature": "MDVP:RAP",
+      "importance_mean": -0.00414,
+      "importance_std": 0.00669
+    },
+    {
+      "feature": "D2",
+      "importance_mean": -0.00862,
+      "importance_std": 0.0082
+    },
+    {
+      "feature": "NHR",
+      "importance_mean": -0.00931,
+      "importance_std": 0.0031
+    }
+  ],
+  "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/model.joblib",
+  "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/metadata.json",
+  "trained_at_utc": "2026-11-28T15:34:18.794594+00:00",
+  "git_commit": "8006fea",
+  "model_format": "joblib",
+  "model_size_bytes": 303628,
+  "model_sha256": "e09b167543251baf6ad4d47900c08294a4efedc2bb294c0a102c3d2937d5776d",
+  "sklearn_version": "1.9.1",
+  "python_version": "3.14.4",
+  "feature_names": [
+    "MDVP:Fo(Hz)",
+    "MDVP:Fhi(Hz)",
+    "MDVP:Flo(Hz)",
+    "MDVP:Jitter(%)",
+    "MDVP:Jitter(Abs)",
+    "MDVP:RAP",
+    "MDVP:PPQ",
+    "Jitter:DDP",
+    "MDVP:Shimmer",
+    "MDVP:Shimmer(dB)",
+    "Shimmer:APQ3",
+    "Shimmer:APQ5",
+    "MDVP:APQ",
+    "Shimmer:DDA",
+    "NHR",
+    "HNR",
+    "RPDE",
+    "DFA",
+    "spread1",
+    "spread2",
+    "D2",
+    "PPE"
+  ],
+  "positive_label": "Parkinson's Detected",
+  "negative_label": "Healthy",
+  "reference_stats": {
+    "MDVP:Fo(Hz)": {
+      "name": "MDVP:Fo(Hz)",
+      "dtype": "float",
+      "mean": 153.4346153846154,
+      "std": 40.148346140772105,
+      "min_val": 88.333,
+      "max_val": 260.105,
+      "q05": 103.54,
+      "q50": 148.367,
+      "q95": 230.77675,
+      "categories": null
+    },
+    "MDVP:Fhi(Hz)": {
+      "name": "MDVP:Fhi(Hz)",
+      "dtype": "float",
+      "mean": 194.78835897435894,
+      "std": 88.65983266264703,
+      "min_val": 102.145,
+      "max_val": 592.03,
+      "q05": 116.3,
+      "q50": 172.91750000000002,
+      "q95": 361.1845,
+      "categories": null
+    },
+    "MDVP:Flo(Hz)": {
+      "name": "MDVP:Flo(Hz)",
+      "dtype": "float",
+      "mean": 114.13936538461537,
+      "std": 41.69199489942184,
+      "min_val": 65.476,
+      "max_val": 239.17,
+      "q05": 68.5675,
+      "q50": 101.447,
+      "q95": 197.56425000000002,
+      "categories": null
+    },
+    "MDVP:Jitter(%)": {
+      "name": "MDVP:Jitter(%)",
+      "dtype": "float",
+      "mean": 0.006469871794871795,
+      "std": 0.0052207544384543095,
+      "min_val": 0.00168,
+      "max_val": 0.03316,
+      "q05": 0.0022175,
+      "q50": 0.004945,
+      "q95": 0.0165,
+      "categories": null
+    },
+    "MDVP:Jitter(Abs)": {
+      "name": "MDVP:Jitter(Abs)",
+      "dtype": "float",
+      "mean": 4.5532051282051295e-05,
+      "std": 3.679106285565358e-05,
+      "min_val": 7e-06,
+      "max_val": 0.00026,
+      "q05": 1e-05,
+      "q50": 3.5000000000000004e-05,
+      "q95": 0.00011,
+      "categories": null
+    },
+    "MDVP:RAP": {
+      "name": "MDVP:RAP",
+      "dtype": "float",
+      "mean": 0.0034521794871794874,
+      "std": 0.003210719284951382,
+      "min_val": 0.00068,
+      "max_val": 0.02144,
+      "q05": 0.00108,
+      "q50": 0.0025,
+      "q95": 0.0093825,
+      "categories": null
+    },
+    "MDVP:PPQ": {
+      "name": "MDVP:PPQ",
+      "dtype": "float",
+      "mean": 0.003584358974358975,
+      "std": 0.0029685261774168685,
+      "min_val": 0.00092,
+      "max_val": 0.01958,
+      "q05": 0.0013375000000000001,
+      "q50": 0.00268,
+      "q95": 0.0095025,
+      "categories": null
+    },
+    "Jitter:DDP": {
+      "name": "Jitter:DDP",
+      "dtype": "float",
+      "mean": 0.010357371794871796,
+      "std": 0.009632463880037656,
+      "min_val": 0.00204,
+      "max_val": 0.06433,
+      "q05": 0.00324,
+      "q50": 0.007495,
+      "q95": 0.028137500000000003,
+      "categories": null
+    },
+    "MDVP:Shimmer": {
+      "name": "MDVP:Shimmer",
+      "dtype": "float",
+      "mean": 0.03097602564102564,
+      "std": 0.019979972141336268,
+      "min_val": 0.00954,
+      "max_val": 0.11908,
+      "q05": 0.011227500000000001,
+      "q50": 0.023945,
+      "q95": 0.0683,
+      "categories": null
+    },
+    "MDVP:Shimmer(dB)": {
+      "name": "MDVP:Shimmer(dB)",
+      "dtype": "float",
+      "mean": 0.2953782051282052,
+      "std": 0.20769033108825183,
+      "min_val": 0.085,
+      "max_val": 1.302,
+      "q05": 0.102,
+      "q50": 0.2245,
+      "q95": 0.7344999999999999,
+      "categories": null
+    },
+    "Shimmer:APQ3": {
+      "name": "Shimmer:APQ3",
+      "dtype": "float",
+      "mean": 0.016318397435897438,
+      "std": 0.010734332918305592,
+      "min_val": 0.00455,
+      "max_val": 0.05647,
+      "q05": 0.00537,
+      "q50": 0.013219999999999999,
+      "q95": 0.0370025,
+      "categories": null
+    },
+    "Shimmer:APQ5": {
+      "name": "Shimmer:APQ5",
+      "dtype": "float",
+      "mean": 0.018597179487179486,
+      "std": 0.01261846692072071,
+      "min_val": 0.0057,
+      "max_val": 0.0794,
+      "q05": 0.0063875,
+      "q50": 0.014205,
+      "q95": 0.043565,
+      "categories": null
+    },
+    "MDVP:APQ": {
+      "name": "MDVP:APQ",
+      "dtype": "float",
+      "mean": 0.02532801282051282,
+      "std": 0.018200330562645813,
+      "min_val": 0.00719,
+      "max_val": 0.13778,
+      "q05": 0.00912,
+      "q50": 0.019005,
+      "q95": 0.0606625,
+      "categories": null
+    },
+    "Shimmer:DDA": {
+      "name": "Shimmer:DDA",
+      "dtype": "float",
+      "mean": 0.04895519230769231,
+      "std": 0.03220257768530964,
+      "min_val": 0.01364,
+      "max_val": 0.16942,
+      "q05": 0.016112500000000002,
+      "q50": 0.039665000000000006,
+      "q95": 0.1109975,
+      "categories": null
+    },
+    "NHR": {
+      "name": "NHR",
+      "dtype": "float",
+      "mean": 0.026613717948717943,
+      "std": 0.04401308267360136,
+      "min_val": 0.00065,
+      "max_val": 0.31482,
+      "q05": 0.0025225,
+      "q50": 0.011795,
+      "q95": 0.1072325,
+      "categories": null
+    },
+    "HNR": {
+      "name": "HNR",
+      "dtype": "float",
+      "mean": 21.683121794871795,
+      "std": 4.610130856843142,
+      "min_val": 8.441,
+      "max_val": 33.047,
+      "q05": 12.416,
+      "q50": 21.869500000000002,
+      "q95": 27.22975,
+      "categories": null
+    },
+    "RPDE": {
+      "name": "RPDE",
+      "dtype": "float",
+      "mean": 0.500808891025641,
+      "std": 0.10305053267647282,
+      "min_val": 0.25657,
+      "max_val": 0.685151,
+      "q05": 0.33350525,
+      "q50": 0.497517,
+      "q95": 0.65341425,
+      "categories": null
+    },
+    "DFA": {
+      "name": "DFA",
+      "dtype": "float",
+      "mean": 0.7189575320512821,
+      "std": 0.054937346032037655,
+      "min_val": 0.574282,
+      "max_val": 0.825288,
+      "q05": 0.6320755,
+      "q50": 0.723921,
+      "q95": 0.81544075,
+      "categories": null
+    },
+    "spread1": {
+      "name": "spread1",
+      "dtype": "float",
+      "mean": -5.678806307692308,
+      "std": 1.0743850539478066,
+      "min_val": -7.964984,
+      "max_val": -2.434031,
+      "q05": -7.31147175,
+      "q50": -5.6693145000000005,
+      "q95": -3.75720775,
+      "categories": null
+    },
+    "spread2": {
+      "name": "spread2",
+      "dtype": "float",
+      "mean": 0.22664860256410263,
+      "std": 0.08063692594409734,
+      "min_val": 0.006274,
+      "max_val": 0.450493,
+      "q05": 0.096888,
+      "q50": 0.21846100000000002,
+      "q95": 0.37296825,
+      "categories": null
+    },
+    "D2": {
+      "name": "D2",
+      "dtype": "float",
+      "mean": 2.3939840384615385,
+      "std": 0.40074696081068234,
+      "min_val": 1.423287,
+      "max_val": 3.671155,
+      "q05": 1.84722425,
+      "q50": 2.3607525000000003,
+      "q95": 3.10172825,
+      "categories": null
+    },
+    "PPE": {
+      "name": "PPE",
+      "dtype": "float",
+      "mean": 0.20957430128205126,
+      "std": 0.09052055070700937,
+      "min_val": 0.044539,
+      "max_val": 0.527367,
+      "q05": 0.091527,
+      "q50": 0.206035,
+      "q95": 0.37257799999999996,
+      "categories": null
+    }
+  }
+}

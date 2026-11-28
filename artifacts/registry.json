@@ -1,0 +1,65 @@
+{
+  "updated_at_utc": "2026-11-28T15:35:01.111759+00:00",
+  "models": {
+    "diabetes": {
+      "best_model_name": "logistic_regression",
+      "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/diabetes/model.joblib",
+      "model_format": "joblib",
+      "model_size_bytes": 4149,
+      "model_sha256": "d217c503e0a51411fc591c4d8ce17ebeda11872f8d29ef6e4a94d8fe7ffa97f4",
+      "optimal_threshold": 0.56,
+      "roc_auc": 0.8143,
+      "f1": 0.5474,
+      "trained_at_utc": "2026-11-28T15:33:41.661446+00:00",
+      "git_commit": "8006fea"
+    },
+    "heart_disease": {
+      "best_model_name": "svc_rbf",
+      "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/heart_disease/model.joblib",
+      "model_format": "joblib",
+      "model_size_bytes": 21863,
+      "model_sha256": "a632b7747d10ba82ae11657760d6d2ef65ab63ffe3d2d49ebc50ee67d9b9e5b0",
+      "optimal_threshold": 0.39,
+      "roc_auc": 0.868,
+      "f1": 0.7879,
+      "trained_at_utc": "2026-11-28T15:33:58.562333+00:00",
+      "git_commit": "8006fea"
+    },
+    "parkinsons": {
+      "best_model_name": "hist_gradient_boosting",
+      "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/model.joblib",
+      "model_format": "joblib",
+      "model_size_bytes": 303628,
+      "model_sha256": "e09b167543251baf6ad4d47900c08294a4efedc2bb294c0a102c3d2937d5776d",
+      "optimal_threshold": 0.75,
+      "roc_auc": 0.969,
+      "f1": 0.9259,
+      "trained_at_utc": "2026-11-28T15:34:18.794594+00:00",
+      "git_commit": "8006fea"
+    },
+    "breast_cancer": {
+      "best_model_name": "logistic_regression",
+      "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/breast_cancer/model.joblib",
+      "model_format": "joblib",
+      "model_size_bytes": 7280,
+      "model_sha256": "b74007dbe05eadd865993875217c317c62011314904b0e446889e19bd77f3240",
+      "optimal_threshold": 0.52,
+      "roc_auc": 0.998,
+      "f1": 0.988,
+      "trained_at_utc": "2026-11-28T15:34:42.942886+00:00",
+      "git_commit": "8006fea"
+    },
+    "lung_cancer": {
+      "best_model_name": "logistic_regression",
+      "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/lung_cancer/model.joblib",
+      "model_format": "joblib",
+      "model_size_bytes": 4224,
+      "model_sha256": "7e2e7061ee04210e4923179d11252067e7ad1140f0f7d77834c53ea6e2c9553f",
+      "optimal_threshold": 0.34,
+      "roc_auc": 0.9688,
+      "f1": 0.94,
+      "trained_at_utc": "2026-11-28T15:35:01.107254+00:00",
+      "git_commit": "8006fea"
+    }
+  }
+}

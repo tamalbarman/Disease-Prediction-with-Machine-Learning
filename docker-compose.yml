@@ -1,0 +1,9 @@
+services:
+  api:
+    build: .
+    container_name: disease-prediction-service
+    ports:
+      - "8000:8000"
+    environment:
+      - LOG_FORMAT=json
+    restart: unless-stopped

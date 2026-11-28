@@ -1,0 +1,229 @@
+{
+  "disease_key": "lung_cancer",
+  "display_name": "Lung Cancer Prediction",
+  "best_model_name": "logistic_regression",
+  "calibration_method": "sigmoid",
+  "optimal_threshold": 0.34,
+  "dataset_summary": {
+    "disease_key": "lung_cancer",
+    "raw_rows": 309,
+    "clean_rows": 276,
+    "duplicates_removed": 33,
+    "num_features": 15,
+    "positive_count": 238,
+    "negative_count": 38,
+    "missing_values_after_clean": 0
+  },
+  "train_metrics": {
+    "accuracy": 0.8818,
+    "precision": 0.8905,
+    "recall": 0.9842,
+    "specificity": 0.2333,
+    "f1": 0.935,
+    "roc_auc": 0.9543,
+    "pr_auc": 0.9929,
+    "brier_score": 0.0609,
+    "log_loss": 0.207,
+    "mcc": 0.3584,
+    "cohen_kappa": 0.3024,
+    "confusion_matrix": [
+      [
+        7,
+        23
+      ],
+      [
+        3,
+        187
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.8929,
+    "precision": 0.9038,
+    "recall": 0.9792,
+    "specificity": 0.375,
+    "f1": 0.94,
+    "roc_auc": 0.9688,
+    "pr_auc": 0.9951,
+    "brier_score": 0.0572,
+    "log_loss": 0.1944,
+    "mcc": 0.4812,
+    "cohen_kappa": 0.4474,
+    "confusion_matrix": [
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        47
+      ]
+    ]
+  },
+  "generalization_gap": {
+    "roc_auc_gap": -0.0145,
+    "f1_gap": -0.005
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "best_params": {
+        "classifier__C": 0.1
+      },
+      "cv_roc_auc_mean": 0.9307,
+      "cv_roc_auc_std": 0.0271,
+      "test_accuracy": 0.875,
+      "test_precision": 1.0,
+      "test_recall": 0.8542,
+      "test_f1": 0.9213,
+      "test_roc_auc": 0.9714,
+      "test_pr_auc": 0.9955
+    },
+    {
+      "model_name": "random_forest",
+      "best_params": {
+        "classifier__max_depth": 8,
+        "classifier__min_samples_leaf": 1,
+        "classifier__n_estimators": 200
+      },
+      "cv_roc_auc_mean": 0.8969,
+      "cv_roc_auc_std": 0.0413,
+      "test_accuracy": 0.9286,
+      "test_precision": 0.9783,
+      "test_recall": 0.9375,
+      "test_f1": 0.9574,
+      "test_roc_auc": 0.9635,
+      "test_pr_auc": 0.9945
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "best_params": {
+        "classifier__l2_regularization": 1.0,
+        "classifier__learning_rate": 0.03,
+        "classifier__max_iter": 100,
+        "classifier__max_leaf_nodes": 15
+      },
+      "cv_roc_auc_mean": 0.8838,
+      "cv_roc_auc_std": 0.0671,
+      "test_accuracy": 0.8929,
+      "test_precision": 0.9038,
+      "test_recall": 0.9792,
+      "test_f1": 0.94,
+      "test_roc_auc": 0.9427,
+      "test_pr_auc": 0.9911
+    },
+    {
+      "model_name": "svc_rbf",
+      "best_params": {
+        "classifier__estimator__C": 0.5,
+        "classifier__estimator__gamma": "auto"
+      },
+      "cv_roc_auc_mean": 0.9228,
+      "cv_roc_auc_std": 0.0254,
+      "test_accuracy": 0.9107,
+      "test_precision": 0.9216,
+      "test_recall": 0.9792,
+      "test_f1": 0.9495,
+      "test_roc_auc": 0.9661,
+      "test_pr_auc": 0.9945
+    },
+    {
+      "model_name": "xgboost",
+      "best_params": {
+        "classifier__learning_rate": 0.05,
+        "classifier__max_depth": 5,
+        "classifier__n_estimators": 200,
+        "classifier__subsample": 0.8
+      },
+      "cv_roc_auc_mean": 0.8798,
+      "cv_roc_auc_std": 0.0624,
+      "test_accuracy": 0.8929,
+      "test_precision": 0.92,
+      "test_recall": 0.9583,
+      "test_f1": 0.9388,
+      "test_roc_auc": 0.9557,
+      "test_pr_auc": 0.9932
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "ALLERGY",
+      "importance_mean": 0.03151,
+      "importance_std": 0.02385
+    },
+    {
+      "feature": "ALCOHOL CONSUMING",
+      "importance_mean": 0.02318,
+      "importance_std": 0.0131
+    },
+    {
+      "feature": "COUGHING",
+      "importance_mean": 0.02266,
+      "importance_std": 0.00773
+    },
+    {
+      "feature": "YELLOW_FINGERS",
+      "importance_mean": 0.0151,
+      "importance_std": 0.01306
+    },
+    {
+      "feature": "SWALLOWING DIFFICULTY",
+      "importance_mean": 0.01146,
+      "importance_std": 0.01403
+    },
+    {
+      "feature": "SMOKING",
+      "importance_mean": 0.00911,
+      "importance_std": 0.00562
+    },
+    {
+      "feature": "CHEST PAIN",
+      "importance_mean": 0.00911,
+      "importance_std": 0.00549
+    },
+    {
+      "feature": "FATIGUE",
+      "importance_mean": 0.00729,
+      "importance_std": 0.01066
+    },
+    {
+      "feature": "WHEEZING",
+      "importance_mean": 0.00625,
+      "importance_std": 0.00896
+    },
+    {
+      "feature": "PEER_PRESSURE",
+      "importance_mean": 0.00312,
+      "importance_std": 0.00822
+    },
+    {
+      "feature": "ANXIETY",
+      "importance_mean": 0.00208,
+      "importance_std": 0.00365
+    },
+    {
+      "feature": "SHORTNESS OF BREATH",
+      "importance_mean": 0.0013,
+      "importance_std": 0.00354
+    },
+    {
+      "feature": "AGE",
+      "importance_mean": 0.00052,
+      "importance_std": 0.0058
+    },
+    {
+      "feature": "GENDER",
+      "importance_mean": -0.00339,
+      "importance_std": 0.0035
+    },
+    {
+      "feature": "CHRONIC DISEASE",
+      "importance_mean": -0.00859,
+      "importance_std": 0.00824
+    }
+  ],
+  "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/lung_cancer/model.joblib",
+  "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/lung_cancer/metadata.json",
+  "trained_at_utc": "2026-11-28T15:35:01.107254+00:00",
+  "git_commit": "8006fea"
+}

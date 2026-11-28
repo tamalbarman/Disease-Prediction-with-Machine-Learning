@@ -1,0 +1,219 @@
+{
+  "disease_key": "heart_disease",
+  "display_name": "Heart Disease Prediction",
+  "best_model_name": "svc_rbf",
+  "calibration_method": "sigmoid",
+  "optimal_threshold": 0.39,
+  "dataset_summary": {
+    "disease_key": "heart_disease",
+    "raw_rows": 1025,
+    "clean_rows": 302,
+    "duplicates_removed": 723,
+    "num_features": 13,
+    "positive_count": 164,
+    "negative_count": 138,
+    "missing_values_after_clean": 0
+  },
+  "train_metrics": {
+    "accuracy": 0.9336,
+    "precision": 0.9021,
+    "recall": 0.9847,
+    "specificity": 0.8727,
+    "f1": 0.9416,
+    "roc_auc": 0.9817,
+    "pr_auc": 0.9818,
+    "brier_score": 0.0574,
+    "log_loss": 0.2307,
+    "mcc": 0.8695,
+    "cohen_kappa": 0.865,
+    "confusion_matrix": [
+      [
+        96,
+        14
+      ],
+      [
+        2,
+        129
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.7705,
+    "precision": 0.7879,
+    "recall": 0.7879,
+    "specificity": 0.75,
+    "f1": 0.7879,
+    "roc_auc": 0.868,
+    "pr_auc": 0.8806,
+    "brier_score": 0.1521,
+    "log_loss": 0.4712,
+    "mcc": 0.5379,
+    "cohen_kappa": 0.5379,
+    "confusion_matrix": [
+      [
+        21,
+        7
+      ],
+      [
+        7,
+        26
+      ]
+    ]
+  },
+  "generalization_gap": {
+    "roc_auc_gap": 0.1137,
+    "f1_gap": 0.1537
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "best_params": {
+        "classifier__C": 0.5
+      },
+      "cv_roc_auc_mean": 0.9163,
+      "cv_roc_auc_std": 0.0377,
+      "test_accuracy": 0.7869,
+      "test_precision": 0.7941,
+      "test_recall": 0.8182,
+      "test_f1": 0.806,
+      "test_roc_auc": 0.8831,
+      "test_pr_auc": 0.9047
+    },
+    {
+      "model_name": "random_forest",
+      "best_params": {
+        "classifier__max_depth": 4,
+        "classifier__min_samples_leaf": 3,
+        "classifier__n_estimators": 200
+      },
+      "cv_roc_auc_mean": 0.9151,
+      "cv_roc_auc_std": 0.0504,
+      "test_accuracy": 0.7869,
+      "test_precision": 0.8125,
+      "test_recall": 0.7879,
+      "test_f1": 0.8,
+      "test_roc_auc": 0.8723,
+      "test_pr_auc": 0.8971
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "best_params": {
+        "classifier__l2_regularization": 1.0,
+        "classifier__learning_rate": 0.03,
+        "classifier__max_iter": 100,
+        "classifier__max_leaf_nodes": 15
+      },
+      "cv_roc_auc_mean": 0.9094,
+      "cv_roc_auc_std": 0.044,
+      "test_accuracy": 0.7377,
+      "test_precision": 0.7429,
+      "test_recall": 0.7879,
+      "test_f1": 0.7647,
+      "test_roc_auc": 0.8496,
+      "test_pr_auc": 0.8699
+    },
+    {
+      "model_name": "svc_rbf",
+      "best_params": {
+        "classifier__estimator__C": 5.0,
+        "classifier__estimator__gamma": "auto"
+      },
+      "cv_roc_auc_mean": 0.9174,
+      "cv_roc_auc_std": 0.0296,
+      "test_accuracy": 0.7705,
+      "test_precision": 0.7879,
+      "test_recall": 0.7879,
+      "test_f1": 0.7879,
+      "test_roc_auc": 0.8647,
+      "test_pr_auc": 0.8763
+    },
+    {
+      "model_name": "xgboost",
+      "best_params": {
+        "classifier__learning_rate": 0.05,
+        "classifier__max_depth": 3,
+        "classifier__n_estimators": 100,
+        "classifier__subsample": 1.0
+      },
+      "cv_roc_auc_mean": 0.9077,
+      "cv_roc_auc_std": 0.0459,
+      "test_accuracy": 0.7541,
+      "test_precision": 0.7647,
+      "test_recall": 0.7879,
+      "test_f1": 0.7761,
+      "test_roc_auc": 0.8539,
+      "test_pr_auc": 0.8741
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "ca",
+      "importance_mean": 0.09242,
+      "importance_std": 0.01741
+    },
+    {
+      "feature": "slope",
+      "importance_mean": 0.03636,
+      "importance_std": 0.01522
+    },
+    {
+      "feature": "sex",
+      "importance_mean": 0.03539,
+      "importance_std": 0.02003
+    },
+    {
+      "feature": "thal",
+      "importance_mean": 0.03182,
+      "importance_std": 0.01544
+    },
+    {
+      "feature": "oldpeak",
+      "importance_mean": 0.02814,
+      "importance_std": 0.00821
+    },
+    {
+      "feature": "thalach",
+      "importance_mean": 0.01861,
+      "importance_std": 0.01912
+    },
+    {
+      "feature": "exang",
+      "importance_mean": 0.01645,
+      "importance_std": 0.00734
+    },
+    {
+      "feature": "cp",
+      "importance_mean": 0.00703,
+      "importance_std": 0.01535
+    },
+    {
+      "feature": "chol",
+      "importance_mean": 0.0053,
+      "importance_std": 0.00582
+    },
+    {
+      "feature": "trestbps",
+      "importance_mean": 0.00422,
+      "importance_std": 0.01046
+    },
+    {
+      "feature": "fbs",
+      "importance_mean": -0.00032,
+      "importance_std": 0.00302
+    },
+    {
+      "feature": "restecg",
+      "importance_mean": -0.00271,
+      "importance_std": 0.00581
+    },
+    {
+      "feature": "age",
+      "importance_mean": -0.01082,
+      "importance_std": 0.00494
+    }
+  ],
+  "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/heart_disease/model.joblib",
+  "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/heart_disease/metadata.json",
+  "trained_at_utc": "2026-11-28T15:33:58.562333+00:00",
+  "git_commit": "8006fea"
+}
