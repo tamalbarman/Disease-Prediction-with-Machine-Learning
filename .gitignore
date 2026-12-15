@@ -28,3 +28,6 @@ htmlcov/
 *.sqlite3-wal
 *.sqlite3-shm
 .env
+mlruns/
+mlartifacts/
+mlflow.db

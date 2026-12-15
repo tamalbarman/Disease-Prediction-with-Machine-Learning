@@ -259,6 +259,7 @@
   ],
   "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/model.joblib",
   "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/parkinsons/metadata.json",
-  "trained_at_utc": "2026-11-28T15:34:18.794594+00:00",
-  "git_commit": "8006fea"
+  "trained_at_utc": "2026-12-15T16:27:54.311999+00:00",
+  "git_commit": "a04b14d",
+  "mlflow_run_id": "be332f5fa4bf4fc0a3594ce87c17f5a5"
 }

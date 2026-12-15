@@ -224,6 +224,7 @@
   ],
   "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/lung_cancer/model.joblib",
   "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/lung_cancer/metadata.json",
-  "trained_at_utc": "2026-11-28T15:35:01.107254+00:00",
-  "git_commit": "8006fea"
+  "trained_at_utc": "2026-12-15T16:28:47.320355+00:00",
+  "git_commit": "a04b14d",
+  "mlflow_run_id": "ce271417daf842688137e980bfee6e86"
 }

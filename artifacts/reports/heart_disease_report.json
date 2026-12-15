@@ -16,24 +16,24 @@
   },
   "train_metrics": {
     "accuracy": 0.9336,
-    "precision": 0.9021,
-    "recall": 0.9847,
-    "specificity": 0.8727,
-    "f1": 0.9416,
+    "precision": 0.8966,
+    "recall": 0.9924,
+    "specificity": 0.8636,
+    "f1": 0.942,
     "roc_auc": 0.9817,
     "pr_auc": 0.9818,
-    "brier_score": 0.0574,
-    "log_loss": 0.2307,
-    "mcc": 0.8695,
-    "cohen_kappa": 0.865,
+    "brier_score": 0.0614,
+    "log_loss": 0.2382,
+    "mcc": 0.8709,
+    "cohen_kappa": 0.8648,
     "confusion_matrix": [
       [
-        96,
-        14
+        95,
+        15
       ],
       [
-        2,
-        129
+        1,
+        130
       ]
     ]
   },
@@ -43,10 +43,10 @@
     "recall": 0.7879,
     "specificity": 0.75,
     "f1": 0.7879,
-    "roc_auc": 0.868,
-    "pr_auc": 0.8806,
-    "brier_score": 0.1521,
-    "log_loss": 0.4712,
+    "roc_auc": 0.8658,
+    "pr_auc": 0.8794,
+    "brier_score": 0.1501,
+    "log_loss": 0.4738,
     "mcc": 0.5379,
     "cohen_kappa": 0.5379,
     "confusion_matrix": [
@@ -61,8 +61,8 @@
     ]
   },
   "generalization_gap": {
-    "roc_auc_gap": 0.1137,
-    "f1_gap": 0.1537
+    "roc_auc_gap": 0.1159,
+    "f1_gap": 0.1541
   },
   "candidates": [
     {
@@ -148,72 +148,73 @@
   "feature_importance": [
     {
       "feature": "ca",
-      "importance_mean": 0.09242,
-      "importance_std": 0.01741
+      "importance_mean": 0.0921,
+      "importance_std": 0.01802
     },
     {
       "feature": "slope",
-      "importance_mean": 0.03636,
-      "importance_std": 0.01522
+      "importance_mean": 0.03431,
+      "importance_std": 0.01499
     },
     {
       "feature": "sex",
-      "importance_mean": 0.03539,
-      "importance_std": 0.02003
+      "importance_mean": 0.03344,
+      "importance_std": 0.02053
     },
     {
       "feature": "thal",
-      "importance_mean": 0.03182,
-      "importance_std": 0.01544
+      "importance_mean": 0.02987,
+      "importance_std": 0.01558
     },
     {
       "feature": "oldpeak",
-      "importance_mean": 0.02814,
-      "importance_std": 0.00821
+      "importance_mean": 0.02478,
+      "importance_std": 0.00898
     },
     {
       "feature": "thalach",
-      "importance_mean": 0.01861,
-      "importance_std": 0.01912
+      "importance_mean": 0.01613,
+      "importance_std": 0.01857
     },
     {
       "feature": "exang",
-      "importance_mean": 0.01645,
-      "importance_std": 0.00734
+      "importance_mean": 0.01504,
+      "importance_std": 0.0068
     },
     {
       "feature": "cp",
-      "importance_mean": 0.00703,
-      "importance_std": 0.01535
+      "importance_mean": 0.0039,
+      "importance_std": 0.01521
     },
     {
       "feature": "chol",
-      "importance_mean": 0.0053,
-      "importance_std": 0.00582
+      "importance_mean": 0.0026,
+      "importance_std": 0.00607
     },
     {
       "feature": "trestbps",
-      "importance_mean": 0.00422,
-      "importance_std": 0.01046
+      "importance_mean": 0.00206,
+      "importance_std": 0.01095
     },
     {
       "feature": "fbs",
-      "importance_mean": -0.00032,
-      "importance_std": 0.00302
+      "importance_mean": -0.0013,
+      "importance_std": 0.00348
     },
     {
       "feature": "restecg",
-      "importance_mean": -0.00271,
-      "importance_std": 0.00581
+      "importance_mean": -0.00455,
+      "importance_std": 0.00572
     },
     {
       "feature": "age",
-      "importance_mean": -0.01082,
-      "importance_std": 0.00494
+      "importance_mean": -0.01353,
+      "importance_std": 0.00482
     }
   ],
   "model_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/heart_disease/model.joblib",
   "metadata_path": "/home/tamal/Disease-Prediction-with-Machine-Learning/artifacts/models/heart_disease/metadata.json",
-  "trained_at_utc": "2026-11-28T15:33:58.562333+00:00",
-  "git_commit": "8006fea"
+  "trained_at_utc": "2026-12-15T16:27:31.648721+00:00",
+  "git_commit": "a04b14d",
+  "mlflow_run_id": "a0e8260bc71a4c36902a0462b61e775b"
 }

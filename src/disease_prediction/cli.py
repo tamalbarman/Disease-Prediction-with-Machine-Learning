@@ -29,6 +29,16 @@ def main(argv: list[str] | None = None) -> int:
         choices=sorted(DISEASE_CONFIGS.keys()),
         help="Train a specific disease model (default: train all)",
     )
+    train_p.add_argument(
+        "--no-mlflow",
+        action="store_true",
+        help="Disable MLflow experiment tracking for this training run",
+    )
+    train_p.add_argument(
+        "--mlflow-uri",
+        default=None,
+        help="Optional MLflow tracking URI (defaults to MLFLOW_TRACKING_URI or artifacts/mlruns)",
+    )
 
     # evaluate
     subparsers.add_parser("evaluate", help="Display latest benchmark summary")
@@ -51,14 +61,22 @@ def main(argv: list[str] | None = None) -> int:
     configure_logging(args.verbose)
 
     if args.command == "train":
+        enable_mlflow = not args.no_mlflow
         if args.disease:
-            res = train_disease_model(args.disease)
+            res = train_disease_model(
+                args.disease,
+                enable_mlflow=enable_mlflow,
+                mlflow_tracking_uri=args.mlflow_uri,
+            )
             print(
                 f"Trained {res.disease_key}: best={res.best_model_name}, "
                 f"ROC-AUC={res.test_metrics['roc_auc']}, F1={res.test_metrics['f1']}"
             )
         else:
-            results = train_all_models()
+            results = train_all_models(
+                enable_mlflow=enable_mlflow,
+                mlflow_tracking_uri=args.mlflow_uri,
+            )
             for key, res in results.items():
                 print(
                     f"Trained {key:14s}: best={res.best_model_name:23s} "

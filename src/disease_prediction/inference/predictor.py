@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import os
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -15,6 +17,9 @@ import pandas as pd
 
 from disease_prediction.config import MODELS_DIR, DiseaseConfig, get_disease_config
 from disease_prediction.monitoring.drift import check_dataframe_drift
+from disease_prediction.training.mlflow_tracking import resolve_tracking_uri
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -62,7 +67,14 @@ class DiseasePredictor:
         RuntimeError: If the model artifact fails SHA-256 integrity verification.
     """
 
-    def __init__(self, disease_key: str, models_dir: Path = MODELS_DIR) -> None:
+    def __init__(
+        self,
+        disease_key: str,
+        models_dir: Path = MODELS_DIR,
+        use_mlflow_registry: bool | None = None,
+        mlflow_alias: str | None = None,
+        mlflow_tracking_uri: str | None = None,
+    ) -> None:
         self.disease_key = disease_key
         self.config: DiseaseConfig = get_disease_config(disease_key)
         self.model_dir = models_dir / disease_key
@@ -70,15 +82,42 @@ class DiseasePredictor:
         model_path = self.model_dir / "model.joblib"
         metadata_path = self.model_dir / "metadata.json"
 
-        if not model_path.exists() or not metadata_path.exists():
+        if not metadata_path.exists():
             raise FileNotFoundError(
-                f"Trained artifacts not found for '{disease_key}' in {self.model_dir}. "
+                f"Trained metadata not found for '{disease_key}' in {self.model_dir}. "
                 "Run `disease-ml train` first."
             )
 
         self.metadata: dict[str, Any] = json.loads(
             metadata_path.read_text(encoding="utf-8")
         )
+
+        registry_enabled = (
+            use_mlflow_registry
+            if use_mlflow_registry is not None
+            else os.environ.get("DISEASE_ML_USE_MLFLOW_REGISTRY", "false").strip().lower()
+            in {"1", "true", "yes", "on"}
+        )
+        alias = mlflow_alias or os.environ.get("DISEASE_ML_MLFLOW_ALIAS", "champion").strip()
+
+        if registry_enabled:
+            loaded = self._try_load_from_mlflow(
+                disease_key=disease_key,
+                alias=alias,
+                tracking_uri=mlflow_tracking_uri,
+                artifacts_dir=models_dir.parent,
+            )
+            if loaded is not None:
+                self.model = loaded
+                self.model_source = f"mlflow:models:/disease_{disease_key}@{alias}"
+                return
+
+        if not model_path.exists():
+            raise FileNotFoundError(
+                f"Trained artifacts not found for '{disease_key}' in {self.model_dir}. "
+                "Run `disease-ml train` first."
+            )
+
         expected_sha = self.metadata.get("model_sha256")
         if expected_sha:
             actual_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()
@@ -89,6 +128,38 @@ class DiseasePredictor:
                 )
 
         self.model = joblib.load(model_path)
+        self.model_source = f"joblib:{model_path}"
+
+    @staticmethod
+    def _try_load_from_mlflow(
+        *,
+        disease_key: str,
+        alias: str,
+        tracking_uri: str | None,
+        artifacts_dir: Path,
+    ) -> Any | None:
+        """Attempt to load a registered model alias from MLflow, returning None on failure."""
+        model_uri = f"models:/disease_{disease_key}@{alias}"
+        try:
+            import mlflow
+            import mlflow.sklearn
+
+            resolved_uri = resolve_tracking_uri(
+                tracking_uri=tracking_uri,
+                artifacts_dir=artifacts_dir,
+            )
+            mlflow.set_tracking_uri(resolved_uri)
+            model = mlflow.sklearn.load_model(model_uri)
+            logger.info("[%s] Loaded model from MLflow Registry: %s", disease_key, model_uri)
+            return model
+        except Exception as exc:
+            logger.warning(
+                "[%s] Could not load %s from MLflow Registry (%s); falling back to model.joblib.",
+                disease_key,
+                model_uri,
+                exc,
+            )
+            return None
 
     def prepare_dataframe(self, df: pd.DataFrame) -> pd.DataFrame:
         """Validate, type-coerce, and align an input DataFrame to the model schema.

@@ -1,4 +1,4 @@
-.PHONY: install train evaluate serve test lint docker-build clean
+.PHONY: install train evaluate serve test lint mlflow-ui docker-build clean
 
 PYTHON ?= python3
 
@@ -13,6 +13,9 @@ evaluate:
 
 serve:
 	PYTHONPATH=src $(PYTHON) -m uvicorn disease_prediction.api.app:app --host 0.0.0.0 --port 8000
+
+mlflow-ui:
+	$(PYTHON) -m mlflow ui --backend-store-uri sqlite:///artifacts/mlflow.db --port 5000
 
 test:
 	PYTHONPATH=src pytest

@@ -7,7 +7,7 @@ import json
 import logging
 import platform
 import subprocess
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -51,6 +51,7 @@ from disease_prediction.config import (
 from disease_prediction.data.loader import load_and_validate_dataset
 from disease_prediction.monitoring.drift import compute_reference_stats
 from disease_prediction.pipelines.builder import build_training_pipeline, get_candidate_models
+from disease_prediction.training.mlflow_tracking import log_training_run
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +91,7 @@ class TrainingResult:
     metadata_path: str
     trained_at_utc: str
     git_commit: str
+    mlflow_run_id: str | None = None
 
 
 def _get_git_commit() -> str:
@@ -148,6 +150,8 @@ def train_disease_model(
     models_dir: Path = MODELS_DIR,
     reports_dir: Path = REPORTS_DIR,
     random_state: int = RANDOM_STATE,
+    enable_mlflow: bool = True,
+    mlflow_tracking_uri: str | None = None,
 ) -> TrainingResult:
     """Train, tune, calibrate, evaluate, and register the best pipeline for one disease."""
     config: DiseaseConfig = get_disease_config(disease_key)
@@ -338,6 +342,34 @@ def train_disease_model(
     metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
     report_path.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
 
+    mlflow_run_id = log_training_run(
+        disease_key=disease_key,
+        display_name=config.display_name,
+        best_model_name=best_candidate.model_name,
+        calibration_method=calibration_method,
+        optimal_threshold=optimal_threshold,
+        git_commit=git_commit,
+        dataset_summary=asdict(summary),
+        candidate_results=[asdict(c) for c in candidate_results],
+        train_metrics=final_train_metrics,
+        test_metrics=final_test_metrics,
+        generalization_gap=generalization_gap,
+        calibrated_model=calibrated_model,
+        input_example=X_train.head(5),
+        metadata_path=metadata_path,
+        report_path=report_path,
+        y_test=y_test.to_numpy(),
+        test_probs=final_test_probs,
+        artifacts_dir=models_dir.parent,
+        tracking_uri=mlflow_tracking_uri,
+        enable_mlflow=enable_mlflow,
+    )
+    if mlflow_run_id is not None:
+        result = replace(result, mlflow_run_id=mlflow_run_id)
+        metadata_payload["mlflow_run_id"] = mlflow_run_id
+        metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
+        report_path.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
+
     return result
 
 
@@ -345,6 +377,8 @@ def train_all_models(
     models_dir: Path = MODELS_DIR,
     reports_dir: Path = REPORTS_DIR,
     random_state: int = RANDOM_STATE,
+    enable_mlflow: bool = True,
+    mlflow_tracking_uri: str | None = None,
 ) -> dict[str, TrainingResult]:
     """Train all configured disease models and write benchmark & registry manifests.
 
@@ -366,6 +400,8 @@ def train_all_models(
             models_dir=models_dir,
             reports_dir=reports_dir,
             random_state=random_state,
+            enable_mlflow=enable_mlflow,
+            mlflow_tracking_uri=mlflow_tracking_uri,
         )
         results[disease_key] = res
         summary_rows.append(
@@ -389,6 +425,7 @@ def train_all_models(
             "f1": res.test_metrics.get("f1"),
             "trained_at_utc": res.trained_at_utc,
             "git_commit": res.git_commit,
+            "mlflow_run_id": res.mlflow_run_id,
         }
 
     reports_dir.mkdir(parents=True, exist_ok=True)
