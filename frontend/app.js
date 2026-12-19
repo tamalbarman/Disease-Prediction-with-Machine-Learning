@@ -3,6 +3,7 @@ const state = {
   activeKey: null,
   schema: null,
   modelCard: null,
+  lastResult: null,
   history: [],
 };
 
@@ -38,6 +39,8 @@ const els = {
   driftBox: document.getElementById("drift-box"),
   driftList: document.getElementById("drift-list"),
   topFeaturesBody: document.getElementById("top-features-body"),
+  btnCopyResult: document.getElementById("btn-copy-result"),
+  btnDownloadJson: document.getElementById("btn-download-json"),
   historyCard: document.getElementById("history-card"),
   historyList: document.getElementById("history-list"),
   btnClearHistory: document.getElementById("btn-clear-history"),
@@ -206,6 +209,10 @@ async function runProcessingAnimation() {
 }
 
 function renderResult(res) {
+  state.lastResult = {
+    ...res,
+    exported_at_utc: new Date().toISOString(),
+  };
   els.resultLoading.classList.add("hidden");
   els.resultEmpty.classList.add("hidden");
   els.resultContent.classList.remove("hidden");
@@ -396,6 +403,44 @@ async function init() {
     } catch {
       showError("Clipboard access denied by browser.");
     }
+  });
+
+  els.btnCopyResult.addEventListener("click", async () => {
+    if (!state.lastResult) return;
+    const r = state.lastResult;
+    const summary = [
+      `MedDetectives Assessment — ${r.display_name}`,
+      `Prediction: ${r.label} (${r.risk_level} Risk)`,
+      `Calibrated Risk: ${(r.probability * 100).toFixed(1)}% (Threshold: ${r.threshold.toFixed(2)})`,
+      `Model: ${r.model_name}`,
+      r.drift_warnings?.length
+        ? `Drift Warnings: ${r.drift_warnings.join(" | ")}`
+        : "Drift Warnings: None",
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(summary);
+      els.btnCopyResult.textContent = "Copied!";
+      setTimeout(() => {
+        els.btnCopyResult.textContent = "Copy Result";
+      }, 1500);
+    } catch {
+      showError("Clipboard access denied by browser.");
+    }
+  });
+
+  els.btnDownloadJson.addEventListener("click", () => {
+    if (!state.lastResult) return;
+    const blob = new Blob([JSON.stringify(state.lastResult, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `meddetectives-${state.lastResult.disease_key}-assessment.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   });
 
   els.form.addEventListener("submit", async (e) => {
