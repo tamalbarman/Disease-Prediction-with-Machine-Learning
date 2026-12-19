@@ -16,6 +16,7 @@ import joblib
 import numpy as np
 import sklearn
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.dummy import DummyClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     accuracy_score,
@@ -24,6 +25,7 @@ from sklearn.metrics import (
     cohen_kappa_score,
     confusion_matrix,
     f1_score,
+    fbeta_score,
     log_loss,
     matthews_corrcoef,
     precision_score,
@@ -32,6 +34,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import (
     GridSearchCV,
+    StratifiedGroupKFold,
     StratifiedKFold,
     cross_val_predict,
     train_test_split,
@@ -48,7 +51,7 @@ from disease_prediction.config import (
     DiseaseConfig,
     get_disease_config,
 )
-from disease_prediction.data.loader import load_and_validate_dataset
+from disease_prediction.data.loader import load_dataset_with_groups
 from disease_prediction.monitoring.drift import compute_reference_stats
 from disease_prediction.pipelines.builder import build_training_pipeline, get_candidate_models
 from disease_prediction.training.mlflow_tracking import log_training_run
@@ -106,18 +109,78 @@ def _get_git_commit() -> str:
         return "unknown"
 
 
-def _find_optimal_threshold(y_true: np.ndarray, y_prob: np.ndarray) -> float:
-    """Find F1-maximizing probability threshold within [0.25, 0.75] for clinical stability."""
+def _find_optimal_threshold(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    metric: str = "f1",
+) -> float:
+    """Find optimal probability threshold within [0.25, 0.75] for clinical stability.
+
+    Supported metrics:
+        - ``"f1"``: Balanced precision/recall harmonic mean (default).
+        - ``"f2"``: Recall-weighted score suitable for screening tasks (e.g., diabetes).
+        - ``"youden"``: Youden's J statistic (sensitivity + specificity - 1), robust to
+          class imbalance (e.g., lung cancer).
+    """
     thresholds = np.linspace(0.25, 0.75, 51)
     best_t = 0.5
-    best_f1 = -1.0
+    best_score = -1.0
     for t in thresholds:
         preds = (y_prob >= t).astype(int)
-        score = f1_score(y_true, preds, zero_division=0)
-        if score > best_f1:
-            best_f1 = score
+        if metric == "f2":
+            score = float(fbeta_score(y_true, preds, beta=2.0, zero_division=0))
+        elif metric == "youden":
+            tn = int(((y_true == 0) & (preds == 0)).sum())
+            fp = int(((y_true == 0) & (preds == 1)).sum())
+            sens = float(recall_score(y_true, preds, zero_division=0))
+            spec = float(tn / (tn + fp)) if (tn + fp) > 0 else 0.0
+            score = sens + spec - 1.0
+        else:
+            score = float(f1_score(y_true, preds, zero_division=0))
+        if score > best_score:
+            best_score = score
             best_t = float(t)
     return round(best_t, 3)
+
+
+def _select_calibration_method(
+    best_pipeline: Any,
+    X_train: Any,
+    y_train: Any,
+    cv: Any,
+    groups_train: Any = None,
+) -> tuple[str, CalibratedClassifierCV, np.ndarray]:
+    """Compare sigmoid vs. isotonic calibration using out-of-fold Brier score on train only."""
+    best_method = "sigmoid"
+    best_brier = float("inf")
+    best_oof_probs = np.empty(len(y_train), dtype=float)
+    y_arr = y_train.to_numpy()
+
+    for method in ("sigmoid", "isotonic"):
+        cal = CalibratedClassifierCV(estimator=best_pipeline, method=method, cv=cv)
+        fit_kwargs = {"groups": groups_train} if groups_train is not None else {}
+        oof_probs = cross_val_predict(
+            cal,
+            X_train,
+            y_train,
+            cv=cv,
+            method="predict_proba",
+            n_jobs=-1,
+            **fit_kwargs,
+        )[:, 1]
+        brier = float(brier_score_loss(y_arr, oof_probs))
+        logger.debug("Calibration '%s' OOF Brier=%.5f", method, brier)
+        if brier < best_brier:
+            best_brier = brier
+            best_method = method
+            best_oof_probs = oof_probs
+
+    final_cal = CalibratedClassifierCV(estimator=best_pipeline, method=best_method, cv=cv)
+    if groups_train is not None:
+        final_cal.fit(X_train, y_train, groups=groups_train)
+    else:
+        final_cal.fit(X_train, y_train)
+    return best_method, final_cal, best_oof_probs
 
 
 def _compute_metrics(
@@ -145,6 +208,50 @@ def _compute_metrics(
     }
 
 
+def _should_promote_model(
+    existing_metadata: dict[str, Any] | None,
+    *,
+    challenger_cv_roc_auc: float,
+    challenger_brier_score: float,
+    tie_tolerance: float = 0.002,
+) -> tuple[bool, str]:
+    """Champion-challenger promotion gate comparing CV ROC-AUC and calibration Brier score."""
+    if not existing_metadata:
+        return True, "No existing champion model found."
+
+    champion_candidates = existing_metadata.get("candidates") or []
+    champion_name = existing_metadata.get("best_model_name")
+    champion_cv = None
+    for cand in champion_candidates:
+        if cand.get("model_name") == champion_name:
+            champion_cv = cand.get("cv_roc_auc_mean")
+            break
+    champion_brier = (existing_metadata.get("test_metrics") or {}).get("brier_score")
+
+    if champion_cv is None or champion_brier is None:
+        return True, "Existing champion lacks comparable CV ROC-AUC / Brier metrics."
+
+    if challenger_cv_roc_auc > float(champion_cv) + tie_tolerance:
+        return (
+            True,
+            f"Challenger CV ROC-AUC ({challenger_cv_roc_auc:.4f}) beat champion ({float(champion_cv):.4f}).",
+        )
+    if (
+        abs(challenger_cv_roc_auc - float(champion_cv)) <= tie_tolerance
+        and challenger_brier_score <= float(champion_brier)
+    ):
+        return (
+            True,
+            f"Challenger tied CV ROC-AUC ({challenger_cv_roc_auc:.4f} vs {float(champion_cv):.4f}) "
+            f"with equal/better Brier score ({challenger_brier_score:.4f} vs {float(champion_brier):.4f}).",
+        )
+    return (
+        False,
+        f"Kept champion (CV ROC-AUC={float(champion_cv):.4f}, Brier={float(champion_brier):.4f}) "
+        f"over challenger (CV ROC-AUC={challenger_cv_roc_auc:.4f}, Brier={challenger_brier_score:.4f}).",
+    )
+
+
 def train_disease_model(
     disease_key: str,
     models_dir: Path = MODELS_DIR,
@@ -152,21 +259,36 @@ def train_disease_model(
     random_state: int = RANDOM_STATE,
     enable_mlflow: bool = True,
     mlflow_tracking_uri: str | None = None,
+    force_promote: bool = True,
 ) -> TrainingResult:
     """Train, tune, calibrate, evaluate, and register the best pipeline for one disease."""
     config: DiseaseConfig = get_disease_config(disease_key)
-    X, y, summary = load_and_validate_dataset(config)
+    X, y, groups, summary = load_dataset_with_groups(config)
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=TEST_SIZE,
-        stratify=y,
-        random_state=random_state,
-    )
+    if groups is not None:
+        split_strategy = "stratified_group_kfold"
+        outer_cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=random_state)
+        train_idx, test_idx = next(outer_cv.split(X, y, groups))
+        X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+        y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
+        groups_train = groups.iloc[train_idx]
+        cv: Any = StratifiedGroupKFold(
+            n_splits=CV_FOLDS, shuffle=True, random_state=random_state
+        )
+    else:
+        split_strategy = "stratified_holdout"
+        X_train, X_test, y_train, y_test = train_test_split(
+            X,
+            y,
+            test_size=TEST_SIZE,
+            stratify=y,
+            random_state=random_state,
+        )
+        groups_train = None
+        cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=random_state)
 
-    cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=random_state)
     candidates = get_candidate_models(random_state=random_state)
+    fit_kwargs: dict[str, Any] = {"groups": groups_train} if groups_train is not None else {}
 
     candidate_results: list[CandidateResult] = []
     fitted_estimators: dict[str, Any] = {}
@@ -181,7 +303,7 @@ def train_disease_model(
             n_jobs=-1,
             refit=True,
         )
-        search.fit(X_train, y_train)
+        search.fit(X_train, y_train, **fit_kwargs)
 
         best_idx = int(search.best_index_)
         cv_mean = float(search.cv_results_["mean_test_score"][best_idx])
@@ -222,25 +344,32 @@ def train_disease_model(
     )
     best_pipeline = fitted_estimators[best_candidate.model_name]
 
-    # Calibrate probabilities using out-of-fold CV on training set
-    calibration_method = "isotonic" if len(X_train) >= 300 else "sigmoid"
-    calibrated_model = CalibratedClassifierCV(
-        estimator=best_pipeline,
-        method=calibration_method,
-        cv=cv,
-    )
-    calibrated_model.fit(X_train, y_train)
-
-    # Optimize decision threshold using out-of-fold probabilities (no test leakage)
-    oof_probs = cross_val_predict(
+    # Compare sigmoid vs. isotonic calibration using OOF Brier score (no test leakage)
+    calibration_method, calibrated_model, oof_probs = _select_calibration_method(
         best_pipeline,
         X_train,
         y_train,
         cv=cv,
-        method="predict_proba",
-        n_jobs=-1,
-    )[:, 1]
-    optimal_threshold = _find_optimal_threshold(y_train.to_numpy(), oof_probs)
+        groups_train=groups_train,
+    )
+
+    # Optimize decision threshold using calibrated out-of-fold probabilities
+    optimal_threshold = _find_optimal_threshold(
+        y_train.to_numpy(),
+        oof_probs,
+        metric=config.threshold_metric,
+    )
+
+    # Dummy baseline comparison on held-out test set for transparent lift reporting
+    dummy = DummyClassifier(strategy="prior")
+    dummy.fit(X_train, y_train)
+    dummy_probs = dummy.predict_proba(X_test)[:, 1]
+    baseline_metrics = {
+        "strategy": "prior",
+        "roc_auc": round(float(roc_auc_score(y_test.to_numpy(), dummy_probs)), 4),
+        "pr_auc": round(float(average_precision_score(y_test.to_numpy(), dummy_probs)), 4),
+        "brier_score": round(float(brier_score_loss(y_test.to_numpy(), dummy_probs)), 4),
+    }
 
     # Final evaluation on training set (overfitting check) and held-out test set
     final_train_probs = calibrated_model.predict_proba(X_train)[:, 1]
@@ -301,7 +430,26 @@ def train_disease_model(
     metadata_path = disease_model_dir / "metadata.json"
     report_path = reports_dir / f"{disease_key}_report.json"
 
-    joblib.dump(calibrated_model, model_path, compress=3)
+    existing_metadata: dict[str, Any] | None = None
+    if metadata_path.exists():
+        try:
+            existing_metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_metadata = None
+
+    should_promote, promotion_reason = (
+        (True, "Forced promotion enabled.")
+        if force_promote
+        else _should_promote_model(
+            existing_metadata,
+            challenger_cv_roc_auc=best_candidate.cv_roc_auc_mean,
+            challenger_brier_score=final_test_metrics["brier_score"],
+        )
+    )
+    logger.info("[%s] Promotion gate: %s (%s)", disease_key, should_promote, promotion_reason)
+
+    if should_promote or not model_path.exists():
+        joblib.dump(calibrated_model, model_path, compress=3)
     model_bytes = model_path.read_bytes()
     model_sha256 = hashlib.sha256(model_bytes).hexdigest()
     model_size_bytes = len(model_bytes)
@@ -337,9 +485,16 @@ def train_disease_model(
         "feature_names": config.feature_names,
         "positive_label": config.positive_label,
         "negative_label": config.negative_label,
+        "split_strategy": split_strategy,
+        "threshold_metric": config.threshold_metric,
+        "dataset_sha256": summary.dataset_sha256,
+        "baseline_metrics": baseline_metrics,
+        "promotion_status": "promoted" if should_promote else "retained_champion",
+        "promotion_reason": promotion_reason,
         "reference_stats": reference_stats,
     }
-    metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
+    if should_promote or not metadata_path.exists():
+        metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
     report_path.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
 
     mlflow_run_id = log_training_run(
@@ -367,7 +522,8 @@ def train_disease_model(
     if mlflow_run_id is not None:
         result = replace(result, mlflow_run_id=mlflow_run_id)
         metadata_payload["mlflow_run_id"] = mlflow_run_id
-        metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
+        if should_promote:
+            metadata_path.write_text(json.dumps(metadata_payload, indent=2), encoding="utf-8")
         report_path.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
 
     return result

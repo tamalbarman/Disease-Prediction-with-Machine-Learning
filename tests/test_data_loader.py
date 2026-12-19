@@ -3,7 +3,7 @@
 import pytest
 
 from disease_prediction.config import DISEASE_CONFIGS
-from disease_prediction.data.loader import load_and_validate_dataset
+from disease_prediction.data.loader import load_and_validate_dataset, load_dataset_with_groups
 
 
 @pytest.mark.parametrize("disease_key", list(DISEASE_CONFIGS.keys()))
@@ -33,3 +33,13 @@ def test_diabetes_zero_as_nan_handling() -> None:
     assert summary.missing_values_after_clean > 0
     for col in cfg.zero_as_nan_columns:
         assert (X[col].dropna() != 0).all()
+
+
+def test_dataset_sha256_and_parkinsons_groups() -> None:
+    cfg = DISEASE_CONFIGS["parkinsons"]
+    X, y, groups, summary = load_dataset_with_groups(cfg)
+    assert len(summary.dataset_sha256) == 64
+    assert groups is not None
+    assert len(groups) == len(X) == len(y)
+    assert summary.num_groups is not None
+    assert 0 < summary.num_groups < len(X)

@@ -49,6 +49,9 @@ class DiseaseConfig:
     drop_columns: tuple[str, ...] = ()
     deduplicate: bool = True
     zero_as_nan_columns: tuple[str, ...] = ()
+    group_column: str | None = None
+    group_regex: str | None = None
+    threshold_metric: Literal["f1", "f2", "youden"] = "f1"
     description: str = ""
     extra_metadata: dict[str, str] = field(default_factory=dict)
 
@@ -79,6 +82,7 @@ DISEASE_CONFIGS: dict[str, DiseaseConfig] = {
         negative_label="No Diabetes",
         deduplicate=True,
         zero_as_nan_columns=("Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"),
+        threshold_metric="f2",
         description="Pima Indians Diabetes clinical diagnostic dataset.",
         features=(
             FeatureSpec("Pregnancies", "Pregnancies", "int", "Number of pregnancies", 0, 20, 1),
@@ -132,6 +136,8 @@ DISEASE_CONFIGS: dict[str, DiseaseConfig] = {
         positive_label="Parkinson's Detected",
         negative_label="Healthy",
         drop_columns=("name",),
+        group_column="name",
+        group_regex=r"^(.*)_[^_]+$",
         deduplicate=True,
         description="Oxford Parkinson's Disease Detection biomedical voice measurements.",
         features=(
@@ -212,6 +218,7 @@ DISEASE_CONFIGS: dict[str, DiseaseConfig] = {
         positive_label="Lung Cancer Risk",
         negative_label="Low Lung Cancer Risk",
         deduplicate=True,
+        threshold_metric="youden",
         description="Lung cancer survey & clinical symptom dataset (1=No, 2=Yes for binary symptoms).",
         features=(
             FeatureSpec("GENDER", "Gender", "category", "Patient gender (M or F)", default="M", choices=("M", "F")),

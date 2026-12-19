@@ -138,3 +138,95 @@ def check_dataframe_drift(
         check_input_drift(row, reference_stats, z_threshold=z_threshold)
         for row in df.to_dict(orient="records")
     ]
+
+
+def compute_psi(
+    expected: pd.Series | np.ndarray,
+    actual: pd.Series | np.ndarray,
+    bins: int = 10,
+    eps: float = 1e-6,
+) -> float:
+    """Compute Population Stability Index (PSI) between reference and current numeric samples.
+
+    Rule of thumb:
+        - PSI < 0.10: no significant distribution shift
+        - 0.10 <= PSI < 0.25: moderate shift (warning)
+        - PSI >= 0.25: significant shift (drift alert)
+    """
+    exp_arr = np.asarray(pd.to_numeric(pd.Series(expected), errors="coerce").dropna(), dtype=float)
+    act_arr = np.asarray(pd.to_numeric(pd.Series(actual), errors="coerce").dropna(), dtype=float)
+    if len(exp_arr) < 2 or len(act_arr) < 2:
+        return 0.0
+
+    quantiles = np.linspace(0.0, 1.0, bins + 1)
+    edges = np.unique(np.quantile(exp_arr, quantiles))
+    if len(edges) < 2:
+        return 0.0
+    edges[0] = -np.inf
+    edges[-1] = np.inf
+
+    exp_counts, _ = np.histogram(exp_arr, bins=edges)
+    act_counts, _ = np.histogram(act_arr, bins=edges)
+
+    exp_pct = np.clip(exp_counts / max(exp_counts.sum(), 1), eps, 1.0)
+    act_pct = np.clip(act_counts / max(act_counts.sum(), 1), eps, 1.0)
+    return float(np.sum((act_pct - exp_pct) * np.log(act_pct / exp_pct)))
+
+
+def compute_ks_statistic(
+    expected: pd.Series | np.ndarray,
+    actual: pd.Series | np.ndarray,
+) -> float:
+    """Compute the two-sample Kolmogorov-Smirnov (KS) statistic using pure numpy."""
+    exp_arr = np.sort(
+        np.asarray(pd.to_numeric(pd.Series(expected), errors="coerce").dropna(), dtype=float)
+    )
+    act_arr = np.sort(
+        np.asarray(pd.to_numeric(pd.Series(actual), errors="coerce").dropna(), dtype=float)
+    )
+    if len(exp_arr) == 0 or len(act_arr) == 0:
+        return 0.0
+
+    combined = np.concatenate([exp_arr, act_arr])
+    exp_cdf = np.searchsorted(exp_arr, combined, side="right") / len(exp_arr)
+    act_cdf = np.searchsorted(act_arr, combined, side="right") / len(act_arr)
+    return float(np.max(np.abs(exp_cdf - act_cdf)))
+
+
+def compute_batch_drift_report(
+    reference_df: pd.DataFrame,
+    current_df: pd.DataFrame,
+    config: DiseaseConfig,
+    psi_warn: float = 0.10,
+    psi_alert: float = 0.25,
+    ks_alert: float = 0.20,
+) -> dict[str, Any]:
+    """Compare a rolling inference batch against a reference training DataFrame using PSI & KS."""
+    features_report: dict[str, dict[str, Any]] = {}
+    drifted_features: list[str] = []
+    warning_features: list[str] = []
+
+    for feat in config.numeric_features:
+        if feat not in reference_df.columns or feat not in current_df.columns:
+            continue
+        psi = round(compute_psi(reference_df[feat], current_df[feat]), 4)
+        ks_stat = round(compute_ks_statistic(reference_df[feat], current_df[feat]), 4)
+        if psi >= psi_alert or ks_stat >= ks_alert:
+            status = "drift"
+            drifted_features.append(feat)
+        elif psi >= psi_warn:
+            status = "warning"
+            warning_features.append(feat)
+        else:
+            status = "ok"
+        features_report[feat] = {"psi": psi, "ks_statistic": ks_stat, "status": status}
+
+    return {
+        "disease_key": config.key,
+        "reference_rows": len(reference_df),
+        "current_rows": len(current_df),
+        "drifted_features": drifted_features,
+        "warning_features": warning_features,
+        "drift_detected": len(drifted_features) > 0,
+        "features": features_report,
+    }
