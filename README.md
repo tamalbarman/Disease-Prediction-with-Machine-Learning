@@ -32,7 +32,7 @@ flowchart LR
 
 - **Leak-Free `scikit-learn` Pipelines**: `ColumnTransformer` + `Pipeline` with `SimpleImputer(median/most_frequent)`, `RobustScaler`, and `OneHotEncoder(handle_unknown="ignore")` fitted strictly inside cross-validation folds.
 - **Data Quality & Deduplication**: Automated column normalization, ID/unnamed column removal, domain-aware zero-to-NaN handling (for Pima Diabetes clinical measurements), and pre-split deduplication (e.g., removing 723 duplicate rows in `heart.csv` and 33 in `lung cancer.csv` to prevent train-test leakage).
-- **Automated Model Selection**: Compares **Logistic Regression**, **Random Forest**, **HistGradientBoosting**, and **RBF SVC** via `StratifiedKFold` `GridSearchCV` optimizing `roc_auc`.
+- **Automated Model Selection**: Compares **Logistic Regression**, **Random Forest**, **HistGradientBoosting**, **RBF SVC**, and **XGBoost** via `StratifiedKFold` `GridSearchCV` optimizing `roc_auc`.
 - **Probability Calibration & Threshold Tuning**: Wraps winning pipelines in `CalibratedClassifierCV` (`isotonic` or `sigmoid`) and selects F1-optimal decision thresholds on out-of-fold predictions.
 - **Explainability & Drift Monitoring**: Computes model-agnostic **Permutation Feature Importance** on held-out test sets and profiles training distributions to flag out-of-range or extreme z-score inputs at inference time.
 - **Production Serving**: Versioned `.joblib` + JSON metadata registry with SHA-256 verification, **FastAPI** REST API with Pydantic validation, bespoke **ClinicalML Web UI** served at `/`, **Docker**, and **GitHub Actions** CI.
@@ -42,9 +42,9 @@ flowchart LR
 | Disease | Winning Model | Calibration | Threshold | ROC-AUC | PR-AUC | F1 Score | Brier Score |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Diabetes** | `logistic_regression` | `isotonic` | 0.56 | 0.8143 | 0.6692 | 0.5474 | 0.1754 |
-| **Heart Disease** | `svc_rbf` | `sigmoid` | 0.44 | 0.8658 | 0.8794 | 0.7879 | 0.1501 |
+| **Heart Disease** | `svc_rbf` | `sigmoid` | 0.39 | 0.8658 | 0.8794 | 0.7879 | 0.1501 |
 | **Parkinson's** | `hist_gradient_boosting` | `sigmoid` | 0.75 | 0.9690 | 0.9906 | 0.9259 | 0.0651 |
-| **Breast Cancer** | `logistic_regression` | `isotonic` | 0.52 | 0.9980 | 0.9970 | 0.9880 | 0.0131 |
+| **Breast Cancer** | `logistic_regression` | `isotonic` | 0.52 | 0.9980 | 0.9970 | 0.9880 | 0.0130 |
 | **Lung Cancer** | `logistic_regression` | `sigmoid` | 0.34 | 0.9688 | 0.9951 | 0.9400 | 0.0572 |
 
 ## Project Structure
@@ -62,6 +62,7 @@ flowchart LR
 │   ├── monitoring/drift.py       # Training distribution profiling & inference drift checks
 │   ├── pipelines/builder.py      # ColumnTransformer & candidate model definitions
 │   ├── training/trainer.py       # Stratified CV, tuning, calibration, threshold & importance
+│   ├── training/mlflow_tracking.py # MLflow experiment tracking, plots & model registry
 │   ├── cli.py                    # CLI entrypoint (`train`, `evaluate`, `predict`)
 │   └── config.py                 # Typed disease configs & clinical feature schemas
 ├── tests/                        # Unit & integration tests (pytest)
@@ -129,7 +130,16 @@ make serve
 - **ClinicalML Web UI**: `http://localhost:8000`
 - **Interactive OpenAPI Docs**: `http://localhost:8000/docs`
 
-### 4. Run Linting & Tests
+### 4. Inspect Experiments in MLflow UI
+
+```bash
+make mlflow-ui
+```
+
+- **MLflow Tracking UI**: `http://localhost:5000` (backed by `sqlite:///artifacts/mlflow.db`)
+- Disable tracking for quick local runs with `--no-mlflow` or `DISEASE_ML_ENABLE_MLFLOW=false`.
+
+### 5. Run Linting & Tests
 
 ```bash
 make lint

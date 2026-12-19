@@ -4,4 +4,15 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .git/
+.github/
+tests/
 *.log
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.env
+mlruns/
+mlartifacts/
+GEMINI.md
+SKILLS.md
