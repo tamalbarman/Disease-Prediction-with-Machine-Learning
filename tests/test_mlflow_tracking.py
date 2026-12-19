@@ -11,9 +11,9 @@ from unittest.mock import MagicMock
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from disease_prediction.inference.predictor import DiseasePredictor
-
 from disease_prediction.training.mlflow_tracking import (
     is_mlflow_enabled,
     log_training_run,
@@ -130,6 +130,7 @@ def test_log_training_run_logs_nested_runs_and_model(tmp_path: Path, monkeypatch
 
 
 def test_log_training_run_logs_evaluation_plots(tmp_path: Path, monkeypatch) -> None:
+    pytest.importorskip("matplotlib")
     metadata_path = tmp_path / "metadata.json"
     report_path = tmp_path / "report.json"
     metadata_path.write_text("{}", encoding="utf-8")
