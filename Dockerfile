@@ -1,3 +1,10 @@
+FROM node:22-slim AS web-builder
+WORKDIR /web
+COPY web/package*.json ./
+RUN npm install --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,6 +17,7 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
 COPY frontend/ ./frontend/
+COPY --from=web-builder /web/dist ./web/dist
 COPY data_sets/ ./data_sets/
 COPY artifacts/ ./artifacts/
 

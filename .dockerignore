@@ -16,3 +16,5 @@ mlruns/
 mlartifacts/
 GEMINI.md
 SKILLS.md
+web/node_modules/
+web/dist/

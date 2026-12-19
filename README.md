@@ -15,8 +15,15 @@ flowchart LR
     E --> F["artifacts/models/ (.joblib + SHA-256 metadata.json)"]
     F --> G["DiseasePredictor (DataFrame API + Drift + Local Impact)"]
     G --> H["FastAPI (/predict, /model-card, /metrics, /monitoring/audit)"]
-    H --> I["ClinicalML Web UI (/)"]
+    H --> I["React + Vite + Tailwind Studio (web/) & PDF Report"]
 ```
+
+## Highlights & Tech Stack
+
+- **ML & Backend**: Python 3.10+, `scikit-learn`, `XGBoost`, `pandas`, `NumPy`, `joblib`, `Pydantic`, `FastAPI`, `Uvicorn`, `MLflow` (optional `[train]` extra), SQLite audit log.
+- **Frontend (`web/`)**: **React 18**, **Vite 6**, **Tailwind CSS v4**, **Lucide Icons**, **jsPDF** — featuring a Landing Page, system-default Dark/Light mode, interactive **What-If Risk Simulator**, **Batch CSV Screening** (up to 500 records), downloadable **PDF Screening Reports**, and **Model Card Explorer**. (`frontend/` remains as a lightweight vanilla HTML/CSS/JS fallback.)
+- **MLOps & CI/CD**: GitHub Actions (`ruff`, `pytest`, multi-stage `Dockerfile` build with `node:22-slim` + `python:3.12-slim`) and **Render** auto-deploy from `main`.
+- **Open-Source Ready**: MIT [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md), and published **IJCRT** research paper ([IJCRT2406719](https://www.ijcrt.org/papers/IJCRT2406719.pdf)).
 
 ## Before vs. After (Learning Showcase)
 
@@ -50,7 +57,8 @@ flowchart LR
 ## Project Structure
 
 ```text
-├── frontend/                     # ClinicalML Web UI (served at /)
+├── web/                          # React + Vite + Tailwind CSS Studio (built into web/dist)
+├── frontend/                     # Fallback vanilla HTML/CSS/JS UI
 ├── artifacts/
 │   ├── models/<disease>/         # Registered calibrated pipelines (model.joblib + metadata.json)
 │   └── reports/                  # Per-disease evaluation & benchmark_summary.json
@@ -139,13 +147,27 @@ make mlflow-ui
 - **MLflow Tracking UI**: `http://localhost:5000` (backed by `sqlite:///artifacts/mlflow.db`)
 - Disable tracking for quick local runs with `--no-mlflow` or `DISEASE_ML_ENABLE_MLFLOW=false`.
 
-### 5. Run Linting & Tests
+### 6. Run Linting & Tests
 
 ```bash
 make lint
 make test
 ```
 
+*(Optional: build the React UI locally with `npm --prefix web install && npm --prefix web run build`.)*
+
+## Research Paper & Institution
+
+Developed as a **Final Year Project** at **Narula Institute of Technology** and published in the International Journal of Creative Research Thoughts (IJCRT):
+
+- **Paper PDF**: [IJCRT2406719 — Disease Prediction with Machine Learning](https://www.ijcrt.org/papers/IJCRT2406719.pdf)
+
 ## Developers
 
-- **Tamal Barman** | Ankita Mitra | Kabita Singh | Ranjit Kumar Yadav
+- [**Tamal Barman**](https://www.linkedin.com/in/tammalbarman/) | [**Ankita Mitra**](https://www.linkedin.com/in/ankitaamitra/) | [**Kabita Singh**](https://www.linkedin.com/in/kabita-singh-30a747200/) | [**Ranjit Kumar Yadav**](https://www.linkedin.com/in/ranjit-kumar-yadav-3b2a21200/)
+
+## Contributing & License
+
+Contributions and research references are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+
+> **Disclaimer**: MedDetectives is an educational and research screening tool only. It is **not** a medical diagnosis and does not replace consultation with a qualified clinician.

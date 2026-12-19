@@ -57,7 +57,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
+WEB_DIST_DIR = PROJECT_ROOT / "web" / "dist"
+FRONTEND_DIR = WEB_DIST_DIR if (WEB_DIST_DIR / "index.html").exists() else PROJECT_ROOT / "frontend"
+if (FRONTEND_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIR / "assets")), name="assets")
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
